@@ -748,11 +748,7 @@ html,body{margin:0!important;padding:0!important;width:100%!important;min-height
 body{background:#09101d}
 #desktop{
   inset:0 0 76px!important;
-  background:
-    radial-gradient(circle at 78% 18%,rgba(117,156,255,.20),transparent 26%),
-    radial-gradient(circle at 18% 78%,rgba(41,185,176,.12),transparent 28%),
-    linear-gradient(145deg,rgba(5,10,22,.36),rgba(5,9,18,.72)),
-    url("https://raw.githubusercontent.com/avinstudios/ORG-OS/refs/heads/main/Wallpaper/Purple-drop.png") center/cover no-repeat!important;
+  background-color:#101b35!important;
 }
 #desktop:before{
   width:58vw!important;height:58vw!important;max-width:760px!important;max-height:760px!important;
@@ -847,41 +843,11 @@ body{background:#09101d}
     <button class="desktop-icon" data-open="files"><span class="icon">📁</span>Files</button>
     
   </div>
-  <main class="org-workspace" aria-label="ORG OS workspace">
-    <header class="org-workspace-head">
-      <div>
-        <span class="org-workspace-kicker">WORKSPACE 01</span>
-        <h1 id="org-greeting">Good afternoon</h1>
-      </div>
-      <button class="org-workspace-date" type="button" onclick="toggleNotifications()" aria-label="Open notification center">
-        <strong id="org-workspace-time">4:32</strong>
-        <span id="org-workspace-date">Friday, December 11</span>
-      </button>
-    </header>
-    <section class="org-workspace-grid" aria-label="Desktop overview">
-      <button class="org-focus-card" type="button" onclick="openApp('notes')">
-        <span class="org-focus-card-label">QUICK NOTE</span>
-        <strong>Capture an idea</strong>
-        <span class="org-focus-card-action">Open Notes <b>→</b></span>
-      </button>
-      <button class="org-focus-card org-focus-card-secondary" type="button" onclick="openApp('files')">
-        <span class="org-focus-card-label">FILES</span>
-        <strong>Continue working</strong>
-        <span class="org-focus-card-action">Browse <b>→</b></span>
-      </button>
-      <button class="org-focus-card org-focus-card-accent" type="button" onclick="openApp('orgstore')">
-        <span class="org-focus-card-label">ORG STORE</span>
-        <strong>Discover apps</strong>
-        <span class="org-focus-card-action">Explore <b>→</b></span>
-      </button>
-    </section>
-  </main>
   <div id="desktop-widgets"></div>
 </div>
 
 <div id="taskbar">
   <div class="taskbar-start-group">
-    <div class="taskbar-brand" aria-label="ORG OS"><span class="taskbar-brand-mark">O</span><span>ORG<span class="taskbar-brand-os"> OS</span></span></div>
     <button class="task-button" id="start-button" title="Start" aria-label="Start menu">
       <span class="start-logo" aria-hidden="true">
         <span></span><span></span><span></span><span></span>
@@ -895,8 +861,9 @@ body{background:#09101d}
   </div>
   <div class="task-apps" id="task-apps"></div>
   <div class="tray">
-    <div class="taskbar-status-icons" aria-hidden="true"><span>◉</span><span>◖</span><span>▰</span></div>
-    <button id="notify-button" title="Notifications" aria-label="Notifications">◔</button>
+    <button class="taskbar-language" type="button" title="Keyboard language">ENG</button>
+    <span class="taskbar-network" title="Network connected" aria-label="Network connected"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7.5a11 11 0 0 1 15 0M5.5 10.5a6.7 6.7 0 0 1 9 0M8.2 13.2a2.8 2.8 0 0 1 3.6 0M10 16.2h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+    <button id="notify-button" title="Notifications" aria-label="Notifications"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8a5 5 0 0 1 10 0c0 5 2 5 2 6H3c0-1 2-1 2-6m3 8a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="taskbar-clock-wrap"><div id="clock"></div></div>
   </div>
 </div>
@@ -937,6 +904,28 @@ body{background:#09101d}
 
 <div id="context-menu" class="panel" role="menu" aria-label="Context menu"></div>
 <div id="toast"></div>
+
+<section class="window hidden" id="win-workspace" style="left:calc(50% - 440px);top:calc(50% - 310px);width:880px;height:620px">
+  <header class="titlebar">
+    <span class="title-icon">⌂</span><span class="window-title">Workspace</span>
+    <div class="window-controls">
+      <button onclick="minimizeApp('workspace')" aria-label="Minimize">—</button>
+      <button onclick="maximizeApp('workspace')" aria-label="Maximize">□</button>
+      <button class="close" onclick="closeApp('workspace')" aria-label="Close">×</button>
+    </div>
+  </header>
+  <div class="window-body org-workspace">
+    <header class="org-workspace-head">
+      <div><span class="org-workspace-kicker">WORKSPACE 01</span><h1 id="org-greeting">Good afternoon</h1></div>
+      <div class="org-workspace-date"><strong id="org-workspace-time">4:32</strong><span id="org-workspace-date-label">Friday, December 11</span></div>
+    </header>
+    <section class="org-workspace-grid" aria-label="Desktop overview">
+      <button class="org-focus-card" type="button" onclick="openApp('notes')"><span class="org-focus-card-label">QUICK NOTE</span><strong>Capture an idea</strong><span class="org-focus-card-action">Open Notes <b>→</b></span></button>
+      <button class="org-focus-card org-focus-card-secondary" type="button" onclick="openApp('files')"><span class="org-focus-card-label">FILES</span><strong>Continue working</strong><span class="org-focus-card-action">Browse <b>→</b></span></button>
+      <button class="org-focus-card org-focus-card-accent" type="button" onclick="openApp('orgstore')"><span class="org-focus-card-label">ORG STORE</span><strong>Discover apps</strong><span class="org-focus-card-action">Explore <b>→</b></span></button>
+    </section>
+  </div>
+</section>
 
 <section class="window hidden" id="win-files" style="left:calc(50% - 430px);top:calc(50% - 300px);width:860px;height:600px">
 <header class="titlebar"><span class="title-icon">📁</span><span class="window-title">Files</span><div class="window-controls"><button onclick="minimizeApp('files')" aria-label="Minimize">—</button><button onclick="maximizeApp('files')" aria-label="Maximize">□</button><button class="close" onclick="closeApp('files')" aria-label="Close">×</button></div></header>
@@ -1133,7 +1122,7 @@ Type "help" to see available commands.
 <script src="./org-core.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const APP_NAMES={welcome:{title:"Welcome",icon:"👋"},notes:{title:"Notes",icon:"📝"},terminal:{title:"Terminal",icon:"⌨️"},settings:{title:"Settings",icon:"⚙️"},orgstore:{title:"ORG App Store",icon:"🏢"},files:{title:"Files",icon:"📁"}};window.APP_NAMES=APP_NAMES;
+const APP_NAMES={welcome:{title:"Welcome",icon:"👋"},workspace:{title:"Workspace",icon:"⌂"},notes:{title:"Notes",icon:"📝"},terminal:{title:"Terminal",icon:"⌨️"},settings:{title:"Settings",icon:"⚙️"},orgstore:{title:"ORG App Store",icon:"🏢"},files:{title:"Files",icon:"📁"}};window.APP_NAMES=APP_NAMES;
 const VISUAL_THEMES={midnight:{accent:"purple",mode:"dark"},ocean:{accent:"teal",mode:"dark"},forest:{accent:"green",mode:"dark"},sunset:{accent:"amber",mode:"dark"},rose:{accent:"pink",mode:"dark"},light:{accent:"blue",mode:"light"}};
 function applyVisualTheme(name){const theme=VISUAL_THEMES[name];if(!theme)return;setAccent(theme.accent);setAppTheme(theme.mode);safeSet("desktop.visualTheme",name);document.querySelectorAll("[data-preset]").forEach(b=>b.classList.toggle("active",b.dataset.preset===name));}
 function loadVisualTheme(){const saved=safeGet("desktop.visualTheme","");document.querySelectorAll("[data-preset]").forEach(b=>b.classList.toggle("active",b.dataset.preset===saved));}
@@ -1146,10 +1135,10 @@ function renderCustomThemes(){const host=$("custom-theme-list");if(!host)return;
 const ACCENT_MAP={blue:{accent:'#60a5fa',dark:'#2563eb'},purple:{accent:'#a78bfa',dark:'#6d28d9'},green:{accent:'#34d399',dark:'#047857'},pink:{accent:'#fb7185',dark:'#be123c'},amber:{accent:'#fbbf24',dark:'#b45309'},red:{accent:'#f87171',dark:'#b91c1c'},teal:{accent:'#2dd4bf',dark:'#0f766e'},slate:{accent:'#94a3b8',dark:'#334155'},black:{accent:'#111827',dark:'#020617'},white:{accent:'#f8fafc',dark:'#e2e8f0'}};
 const WALLPAPER_DEFAULT="purple-drop";
 const WALLPAPERS={
-  "purple-drop":{src:"https://raw.githubusercontent.com/avinstudios/ORG-OS/refs/heads/main/Wallpaper/Purple-drop.png",label:"Purple drop"},
-  "purple-waves":{src:"https://raw.githubusercontent.com/avinstudios/ORG-OS/refs/heads/main/Wallpaper/Purple-waves.png",label:"Purple waves"},
-  "moon":{src:"https://raw.githubusercontent.com/avinstudios/ORG-OS/refs/heads/main/Wallpaper/Moon.png",label:"Moon"},
-  "mountain-view":{src:"https://raw.githubusercontent.com/avinstudios/ORG-OS/refs/heads/main/Wallpaper/MountainView.png",label:"Mountain view"}
+  "purple-drop":{src:"./Wallpaper/Purple-drop.png",label:"Purple drop"},
+  "purple-waves":{src:"./Wallpaper/Purple-waves.png",label:"Purple waves"},
+  "moon":{src:"./Wallpaper/Moon.png",label:"Moon"},
+  "mountain-view":{src:"./Wallpaper/MountainView.png",label:"Mountain view"}
 };
 let zIndex=200,activeNoteId=null,noteTimer;
 let storeItems=[],terminalHistory=[],terminalHistoryIndex=0;
@@ -2842,12 +2831,7 @@ body.fullscreen-window.taskbar-revealed #taskbar{transform:none!important;pointe
 }
 </style>
 <style id="org-real-os-desktop">
-#desktop{
-  background:
-    radial-gradient(circle at 82% 12%,rgba(112,156,255,.38),transparent 24%),
-    radial-gradient(circle at 18% 78%,rgba(42,195,174,.16),transparent 26%),
-    linear-gradient(145deg,#07101f 0%,#111c33 52%,#0b1323 100%)!important
-}
+#desktop{background-color:#101b35!important}
 #desktop:before{
   width:620px!important;height:620px!important;max-width:none!important;max-height:none!important;
   right:-210px!important;top:-260px!important;transform:none!important;border-radius:50%!important;
@@ -2875,7 +2859,6 @@ body.fullscreen-window.taskbar-revealed #taskbar{transform:none!important;pointe
 .org-focus-card-action{font-size:10px!important;color:#bdc8d8!important}
 .org-focus-card-action b{float:right;margin-left:18px;color:#fff}
 .org-focus-card:hover{transform:translateY(-4px)!important;border-color:rgba(169,200,255,.28)!important;background:rgba(18,28,48,.72)!important}
-body.org-clean-desktop #win-welcome{display:none!important}
 @media(max-width:760px){
   .desktop-icons{left:12px!important;top:12px!important;width:72px!important}
   .desktop-icon{width:68px!important;min-height:70px!important;font-size:10px!important}
@@ -2890,19 +2873,10 @@ body.org-clean-desktop #win-welcome{display:none!important}
 </style>
 <script id="org-real-os-desktop-init">
 (function(){
-  const body=document.body;
-  body.classList.add('org-clean-desktop');
-  function closeWelcome(){
-    const welcome=document.getElementById('win-welcome');
-    if(welcome){welcome.classList.add('hidden');welcome.style.display='none'}
-  }
-  closeWelcome();
-  setTimeout(closeWelcome,100);
-  setTimeout(closeWelcome,700);
   function updateWorkspaceTime(){
     const now=new Date();
     const time=document.getElementById('org-workspace-time');
-    const date=document.getElementById('org-workspace-date');
+    const date=document.getElementById('org-workspace-date-label');
     const greet=document.getElementById('org-greeting');
     if(time)time.textContent=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
     if(date)date.textContent=now.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
@@ -2913,6 +2887,79 @@ body.org-clean-desktop #win-welcome{display:none!important}
   }
   updateWorkspaceTime();
   setInterval(updateWorkspaceTime,30000);
+  if(typeof window.closeApp==='function')window.closeApp('welcome');
+  if(typeof window.openApp==='function')window.openApp('workspace');
 })();
 </script>
+<style id="org-wallpaper-window-taskbar-fix">
+/* Keep the selected wallpaper image applied by setWallpaper() visible. */
+#desktop{background-color:#101b35!important}
+#desktop:before,#desktop:after{content:none!important;display:none!important;background:none!important}
+.org-workspace{
+  position:relative!important;inset:auto!important;width:auto!important;height:auto!important;max-width:none!important;
+  min-height:0!important;flex:1 1 auto!important;overflow:auto!important;padding:clamp(24px,5vw,58px)!important;
+  color:#f5f7fb!important;background:
+    radial-gradient(ellipse at 100% 0,rgba(112,156,255,.16),transparent 46%),
+    linear-gradient(145deg,rgba(20,29,47,.90),rgba(12,18,31,.96))!important
+}
+#win-workspace{min-width:min(500px,calc(100vw - 20px))!important}
+#win-workspace .window-body{display:flex!important;flex-direction:column!important}
+.org-workspace-head{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:20px!important;margin-bottom:26px!important}
+.org-workspace-kicker{display:block!important;font-size:10px!important;letter-spacing:.18em!important;color:#9eabc0!important;margin-bottom:9px!important}
+.org-workspace h1{font-size:clamp(36px,5vw,56px)!important;line-height:1!important;letter-spacing:-.055em!important;font-weight:650!important;margin:0!important}
+.org-workspace-date{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:5px!important;white-space:nowrap!important;padding:12px 14px!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:12px!important;background:rgba(255,255,255,.045)!important;color:#f5f7fb!important}
+.org-workspace-date strong{font-size:22px!important;font-weight:600!important;line-height:1!important}
+.org-workspace-date span{font-size:10px!important;color:#aab7ca!important}
+.org-workspace-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+.org-focus-card{min-height:180px!important;padding:20px!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;border-color:rgba(255,255,255,.11)!important}
+.org-focus-card:after{width:128px!important;height:128px!important;right:-44px!important;top:-44px!important}
+.org-focus-card-label{font-size:9px!important;letter-spacing:.15em!important;color:#aab8cd!important}
+.org-focus-card strong{font-size:17px!important;color:#f5f7fb!important}
+.org-focus-card-action{font-size:11px!important;color:#bdc9da!important}
+#taskbar{
+  display:grid!important;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)!important;
+  align-items:center!important;justify-content:initial!important;gap:12px!important;padding-inline:20px!important
+}
+.taskbar-brand{display:none!important}
+.taskbar-start-group{grid-column:1!important;justify-self:start!important;min-width:0!important}
+#taskbar #task-apps{grid-column:2!important;justify-self:center!important;flex:0 1 auto!important;margin:0!important}
+#taskbar .tray{
+  grid-column:3!important;justify-self:end!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:flex-end!important;gap:10px!important;min-width:max-content!important;
+  margin:0!important;padding:0!important;border:0!important
+}
+.taskbar-language{
+  display:grid!important;place-items:center!important;width:34px!important;height:34px!important;padding:0!important;
+  border:0!important;border-radius:8px!important;background:transparent!important;color:#cbd5e1!important;
+  font-size:10px!important;font-weight:650!important;letter-spacing:.04em!important
+}
+.taskbar-language:hover{background:rgba(255,255,255,.09)!important}
+.taskbar-network{display:grid!important;place-items:center!important;width:22px!important;height:28px!important;color:#e2e8f0!important}
+.taskbar-network svg{display:block;width:17px;height:17px}
+#taskbar .tray #notify-button svg{display:block;width:17px;height:17px}
+.taskbar-clock-wrap{display:flex!important;align-items:center!important;justify-content:flex-end!important;min-width:100px!important;padding-left:12px!important}
+#taskbar #clock{display:block!important;min-width:0!important;text-align:right!important;white-space:nowrap!important;font-size:11px!important;line-height:15px!important}
+@media(max-width:760px){
+  #taskbar{grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)!important;padding-inline:10px!important}
+  #taskbar #task-apps{max-width:42vw!important}
+  #taskbar .tray{gap:4px!important;min-width:0!important}
+  .taskbar-clock-wrap{min-width:66px!important;padding-left:6px!important}
+  .org-workspace{padding:24px!important}
+  .org-workspace-grid{grid-template-columns:1fr!important}
+  .org-focus-card{min-height:104px!important}
+  .org-focus-card:not(:first-child){display:none!important}
+}
+@media(max-width:480px){
+  #win-workspace{left:8px!important;top:8px!important;width:calc(100vw - 16px)!important;height:calc(100dvh - 78px)!important;min-width:0!important}
+  .org-workspace-head{align-items:flex-start!important;flex-direction:column!important;gap:14px!important;margin-bottom:20px!important}
+  .org-workspace-date{align-items:flex-start!important}
+  #taskbar{grid-template-columns:42px minmax(0,1fr) max-content!important}
+  .taskbar-start-group{display:contents!important}
+  #taskbar #start-button{grid-column:1!important}
+  .taskbar-search{grid-column:2!important;width:100%!important}
+  #taskbar #task-apps{display:none!important}
+  #taskbar .tray{grid-column:3!important}
+  .taskbar-clock-wrap{display:none!important}
+}
+</style>
 </html>
