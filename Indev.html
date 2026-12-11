@@ -743,6 +743,86 @@ html,body{margin:0!important;padding:0!important;width:100%!important;min-height
 #win-orgstore .store-detail-actions .soft-button{min-height:40px}
 @media(max-width:600px){#start-menu .start-main-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}#start-menu .start-main-grid .app-tile{min-height:92px!important}}
 
+/* ORG Studio desktop: cinematic wallpaper, floating dock, and quieter workspace chrome */
+:root{--accent:#8ab4ff;--dark:#3d67a8;--panel:rgba(14,20,33,.94);--border:rgba(255,255,255,.14);--muted:#9aa7ba}
+body{background:#09101d}
+#desktop{
+  inset:0 0 76px!important;
+  background:
+    radial-gradient(circle at 78% 18%,rgba(117,156,255,.20),transparent 26%),
+    radial-gradient(circle at 18% 78%,rgba(41,185,176,.12),transparent 28%),
+    linear-gradient(145deg,rgba(5,10,22,.36),rgba(5,9,18,.72)),
+    url("https://raw.githubusercontent.com/avinstudios/ORG-OS/refs/heads/main/Wallpaper/Purple-drop.png") center/cover no-repeat!important;
+}
+#desktop:before{
+  width:58vw!important;height:58vw!important;max-width:760px!important;max-height:760px!important;
+  right:-15%!important;top:-18%!important;transform:rotate(18deg)!important;
+  border-color:rgba(255,255,255,.10)!important;border-radius:220px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.025),transparent 55%);
+}
+#desktop:after{background:linear-gradient(120deg,rgba(4,8,18,.22),transparent 48%,rgba(93,117,170,.08));}
+.desktop-icons{gap:10px!important;padding:28px!important}
+.desktop-icon{
+  width:78px!important;min-height:86px!important;padding:9px 5px!important;border-radius:16px!important;
+  color:rgba(255,255,255,.92)!important;border:1px solid transparent!important;
+  text-shadow:0 2px 8px #0009;transition:.18s ease!important;
+}
+.desktop-icon:hover{background:rgba(255,255,255,.11)!important;border-color:rgba(255,255,255,.16)!important;transform:translateY(-3px)!important;box-shadow:0 12px 28px rgba(0,0,0,.16)}
+.desktop-icon .icon{font-size:30px!important;width:46px;height:46px;display:grid!important;place-items:center;border-radius:14px;background:rgba(11,18,32,.38)!important;border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 18px rgba(0,0,0,.12);backdrop-filter:blur(12px)}
+.org-desktop-hero{position:absolute;right:58px;bottom:64px;z-index:1;text-align:right;text-shadow:0 3px 16px #0007;pointer-events:none}
+.org-desktop-hero span{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.58);margin-bottom:10px}
+.org-desktop-hero h1{margin:0;font-size:clamp(36px,4vw,58px);line-height:.98;font-weight:680;letter-spacing:-.055em;color:#fff}
+.org-desktop-hero p{margin:15px 0 0;font-size:12px;color:rgba(255,255,255,.64)}
+#taskbar{
+  bottom:12px!important;left:50%!important;right:auto!important;width:auto!important;min-width:min(640px,calc(100vw - 24px));
+  height:52px!important;transform:translateX(-50%);gap:7px!important;padding:6px 8px!important;
+  border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;
+  background:rgba(11,17,29,.82)!important;box-shadow:0 14px 44px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.05)!important;
+  backdrop-filter:blur(26px) saturate(145%)!important;
+}
+#taskbar:before{display:none}
+#start-button{width:40px!important;min-width:40px!important;height:40px!important;border-radius:12px!important;background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.10)!important}
+.start-logo{width:18px!important;height:18px!important;gap:2px!important}
+.start-logo span{border-radius:2px!important}
+#task-search{height:40px!important;width:168px!important;border-radius:11px!important;background:rgba(255,255,255,.065)!important;border-color:rgba(255,255,255,.10)!important;padding:0 12px!important}
+.task-apps{gap:3px!important}
+.task-button{width:40px!important;min-width:40px!important;height:40px!important;flex-basis:40px!important;border-radius:11px!important;font-size:19px!important}
+.task-button.active{background:rgba(138,180,255,.17)!important;border-color:rgba(138,180,255,.26)!important}
+.task-button.active:after{bottom:-4px!important;height:2px!important;width:14px!important}
+.tray{position:relative!important;right:auto!important;margin-left:auto!important;border-left:0!important;padding-left:4px!important;gap:5px!important}
+.tray button{width:34px;height:34px;display:grid;place-items:center;padding:0!important;border-radius:10px!important;font-size:14px!important}
+#clock{min-width:68px!important;font-size:10px!important}
+.window{border-radius:18px!important;border-color:rgba(255,255,255,.16)!important;background:rgba(15,21,34,.94)!important;box-shadow:0 28px 90px rgba(0,0,0,.42),0 1px 0 rgba(255,255,255,.06) inset!important}
+.titlebar{height:48px!important;min-height:48px!important;padding-left:16px!important;background:rgba(255,255,255,.035)!important;border-bottom-color:rgba(255,255,255,.09)!important}
+.window-title{font-size:12px!important;font-weight:650!important}
+.window-controls button{width:40px!important;color:rgba(255,255,255,.68)}
+.window-controls button:hover{background:rgba(255,255,255,.08)!important}
+.window-controls .close:hover{background:#e35d67!important}
+.panel{border-radius:20px!important;background:rgba(12,18,31,.96)!important;border-color:rgba(255,255,255,.14)!important}
+#win-welcome{width:520px!important;height:390px!important;left:calc(50% - 260px)!important;top:calc(50% - 195px)!important}
+.welcome-content{position:relative;padding:38px 42px!important;gap:14px!important;background:radial-gradient(circle at 90% 10%,rgba(99,132,198,.18),transparent 34%),linear-gradient(135deg,rgba(255,255,255,.025),transparent)}
+.welcome-mark{width:48px!important;height:48px!important;border-radius:14px!important;background:linear-gradient(145deg,#91b5ff,#527dc7)!important;font-size:21px!important;box-shadow:0 12px 30px rgba(74,119,193,.24)}
+.welcome-content h1{font-size:30px!important;letter-spacing:-.035em!important}
+.welcome-content p{max-width:390px!important;font-size:13px!important;color:#aab6c8!important}
+.welcome-actions{margin-top:12px!important}
+.welcome-actions button{height:38px;border-radius:9px!important}
+.welcome-actions .primary{border:0!important;background:#86aef5!important;color:#09111f!important}
+.welcome-actions .soft-button{background:rgba(255,255,255,.055)!important}
+#start-menu{bottom:76px!important;left:12px!important;border-radius:22px!important;background:rgba(12,18,31,.97)!important}
+#notifications{bottom:76px!important;right:12px!important}
+@media(max-width:700px){
+  #desktop{inset:0 0 70px!important}
+  .desktop-icons{padding:18px!important}
+  .org-desktop-hero{right:24px;bottom:36px}
+  .org-desktop-hero h1{font-size:34px}
+  #taskbar{width:calc(100vw - 16px)!important;min-width:0!important;bottom:8px!important}
+  #task-search{display:none!important}
+  .tray #clock{display:none!important}
+  #taskbar .task-apps{max-width:none!important}
+  #win-welcome{width:calc(100vw - 28px)!important;height:390px!important;left:14px!important;top:calc(50% - 195px)!important}
+  .welcome-content{padding:30px 28px!important}
+}
+
 </style>
 </head>
 <body>
@@ -767,20 +847,57 @@ html,body{margin:0!important;padding:0!important;width:100%!important;min-height
     <button class="desktop-icon" data-open="files"><span class="icon">📁</span>Files</button>
     
   </div>
+  <main class="org-workspace" aria-label="ORG OS workspace">
+    <header class="org-workspace-head">
+      <div>
+        <span class="org-workspace-kicker">WORKSPACE 01</span>
+        <h1 id="org-greeting">Good afternoon</h1>
+      </div>
+      <button class="org-workspace-date" type="button" onclick="toggleNotifications()" aria-label="Open notification center">
+        <strong id="org-workspace-time">4:32</strong>
+        <span id="org-workspace-date">Friday, December 11</span>
+      </button>
+    </header>
+    <section class="org-workspace-grid" aria-label="Desktop overview">
+      <button class="org-focus-card" type="button" onclick="openApp('notes')">
+        <span class="org-focus-card-label">QUICK NOTE</span>
+        <strong>Capture an idea</strong>
+        <span class="org-focus-card-action">Open Notes <b>→</b></span>
+      </button>
+      <button class="org-focus-card org-focus-card-secondary" type="button" onclick="openApp('files')">
+        <span class="org-focus-card-label">FILES</span>
+        <strong>Continue working</strong>
+        <span class="org-focus-card-action">Browse <b>→</b></span>
+      </button>
+      <button class="org-focus-card org-focus-card-accent" type="button" onclick="openApp('orgstore')">
+        <span class="org-focus-card-label">ORG STORE</span>
+        <strong>Discover apps</strong>
+        <span class="org-focus-card-action">Explore <b>→</b></span>
+      </button>
+    </section>
+  </main>
   <div id="desktop-widgets"></div>
 </div>
 
 <div id="taskbar">
-  <button class="task-button" id="start-button" title="Start" aria-label="Start menu">
-    <span class="start-logo" aria-hidden="true">
-      <span></span><span></span><span></span><span></span>
-    </span>
-  </button>
-  <input id="task-search" placeholder="Search apps..." aria-label="Search apps">
+  <div class="taskbar-start-group">
+    <div class="taskbar-brand" aria-label="ORG OS"><span class="taskbar-brand-mark">O</span><span>ORG<span class="taskbar-brand-os"> OS</span></span></div>
+    <button class="task-button" id="start-button" title="Start" aria-label="Start menu">
+      <span class="start-logo" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </span>
+    </button>
+    <label class="taskbar-search" for="task-search">
+      <span aria-hidden="true">⌕</span>
+      <input id="task-search" placeholder="Search" aria-label="Search apps">
+      <kbd>⌘ K</kbd>
+    </label>
+  </div>
   <div class="task-apps" id="task-apps"></div>
   <div class="tray">
-    <button id="notify-button" title="Notifications">◔</button>
-    <div id="clock"></div>
+    <div class="taskbar-status-icons" aria-hidden="true"><span>◉</span><span>◖</span><span>▰</span></div>
+    <button id="notify-button" title="Notifications" aria-label="Notifications">◔</button>
+    <div class="taskbar-clock-wrap"><div id="clock"></div></div>
   </div>
 </div>
 <div id="taskbar-edge" aria-label="Show taskbar" role="button" tabindex="0"></div>
@@ -1016,7 +1133,7 @@ Type "help" to see available commands.
 <script src="./org-core.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const APP_NAMES={welcome:{title:"Welcome",icon:"👋"},notes:{title:"Notes",icon:"📝"},terminal:{title:"Terminal",icon:"⌨️"},settings:{title:"Settings",icon:"⚙️"},orgstore:{title:"ORG App Store",icon:"🏢"},files:{title:"Files",icon:"📁"}};
+const APP_NAMES={welcome:{title:"Welcome",icon:"👋"},notes:{title:"Notes",icon:"📝"},terminal:{title:"Terminal",icon:"⌨️"},settings:{title:"Settings",icon:"⚙️"},orgstore:{title:"ORG App Store",icon:"🏢"},files:{title:"Files",icon:"📁"}};window.APP_NAMES=APP_NAMES;
 const VISUAL_THEMES={midnight:{accent:"purple",mode:"dark"},ocean:{accent:"teal",mode:"dark"},forest:{accent:"green",mode:"dark"},sunset:{accent:"amber",mode:"dark"},rose:{accent:"pink",mode:"dark"},light:{accent:"blue",mode:"light"}};
 function applyVisualTheme(name){const theme=VISUAL_THEMES[name];if(!theme)return;setAccent(theme.accent);setAppTheme(theme.mode);safeSet("desktop.visualTheme",name);document.querySelectorAll("[data-preset]").forEach(b=>b.classList.toggle("active",b.dataset.preset===name));}
 function loadVisualTheme(){const saved=safeGet("desktop.visualTheme","");document.querySelectorAll("[data-preset]").forEach(b=>b.classList.toggle("active",b.dataset.preset===saved));}
@@ -1100,7 +1217,7 @@ function makeAppTile(key,a){const wrap=document.createElement("div");wrap.classN
 function renderRecentSearches(){const host=$("start-recent-searches");if(!host)return;host.replaceChildren();const terms=safeGet("desktop.recentSearches",[]);if(!Array.isArray(terms)||!terms.length){const empty=document.createElement("span");empty.className="start-muted";empty.textContent="Your recent searches appear here.";host.appendChild(empty);return;}terms.slice(0,5).forEach(term=>{const b=document.createElement("button");b.className="start-recent-chip";b.innerHTML='<span>⌕</span><span></span>';b.lastElementChild.textContent=term;b.onclick=()=>{$("start-search").value=term;renderPinned(term);};host.appendChild(b);});}
 function rememberRecentSearch(term){term=String(term||"").trim();if(!term)return;const terms=safeGet("desktop.recentSearches",[]);const next=[term,...(Array.isArray(terms)?terms:[]).filter(item=>item.toLowerCase()!==term.toLowerCase())].slice(0,5);safeSet("desktop.recentSearches",next);renderRecentSearches();}
 function clearRecentSearches(){safeSet("desktop.recentSearches",[]);renderRecentSearches();}
-function renderPinned(query=""){registerInstalledApps();const host=$("pinned-apps"),pinsHost=$("start-pinned-apps"),q=query.trim().toLowerCase();host.replaceChildren();pinsHost.replaceChildren();const entries=getStartEntries().filter(([key,a])=>(a.title+" "+key).toLowerCase().includes(q));entries.forEach(([key,a])=>host.appendChild(makeAppTile(key,a)));$("start-app-count").textContent=entries.length;const pins=getPinnedKeys();pins.forEach(key=>{const a=APP_NAMES[key];if(!a)return;const b=document.createElement("button");b.className="start-pinned-item";b.dataset.appKey=key;b.innerHTML='<span class="start-pinned-icon"></span><span></span>';b.querySelector(".start-pinned-icon").textContent=a.icon;b.lastElementChild.textContent=a.title;b.title="Open "+a.title;b.onclick=()=>openApp(key);pinsHost.appendChild(b);});if(!pins.length){const empty=document.createElement("span");empty.className="start-muted";empty.textContent="Pin up to 3 apps from the app grid.";pinsHost.appendChild(empty);}const installed=getInstalledApps().length;$("start-installed-count").textContent=installed+" installed app"+(installed===1?"":"s")+" · "+Object.keys(APP_NAMES).length+" total";renderRecentSearches();}
+function renderPinned(query=""){registerInstalledApps();const host=$("pinned-apps"),pinsHost=$("start-pinned-apps"),q=query.trim().toLowerCase();host.replaceChildren();pinsHost.replaceChildren();const entries=getStartEntries().filter(([key,a])=>(a.title+" "+key).toLowerCase().includes(q));entries.forEach(([key,a])=>host.appendChild(makeAppTile(key,a)));$("start-app-count").textContent=entries.length;const pins=getPinnedKeys();pins.forEach(key=>{const a=APP_NAMES[key];if(!a)return;const b=document.createElement("button");b.className="start-pinned-item";b.dataset.appKey=key;b.innerHTML='<span class="start-pinned-icon"></span><span></span>';b.querySelector(".start-pinned-icon").textContent=a.icon;b.lastElementChild.textContent=a.title;b.title="Open "+a.title;b.onclick=()=>openApp(key);pinsHost.appendChild(b);});if(!pins.length){const empty=document.createElement("span");empty.className="start-muted";empty.textContent="Pin up to 3 apps from the app grid.";pinsHost.appendChild(empty);}const installed=getInstalledApps().length;const installedCount=$("start-installed-count");if(installedCount)installedCount.textContent=installed+" installed app"+(installed===1?"":"s")+" · "+Object.keys(APP_NAMES).length+" total";renderRecentSearches();}
 $("start-search").oninput=e=>renderPinned(e.target.value);$("start-search").addEventListener("keydown",e=>{if(e.key==="Enter"){rememberRecentSearch(e.target.value);renderPinned(e.target.value);}});$("task-search").addEventListener("keydown",e=>{if(e.key==="Enter"){ $("start-menu").classList.add("open"); $("start-search").value=e.target.value; rememberRecentSearch(e.target.value); renderPinned(e.target.value); }});
 
 function saveFeatureToggle(name,enabled){safeSet("desktop.feature."+name,!!enabled);if(name==="airplane"&&enabled){const wifi=$("setting-wifi");if(wifi)wifi.checked=false;safeSet("desktop.feature.wifi",false);}if(name==="wifi"&&enabled){const airplane=$("setting-airplane");if(airplane)airplane.checked=false;safeSet("desktop.feature.airplane",false);}const wifi=safeGet("desktop.feature.wifi",true),airplane=safeGet("desktop.feature.airplane",false),status=$("network-status");if(status)status.textContent=airplane?"Airplane mode is on":wifi?"Wi-Fi indicator is on · simulated status":"Wi-Fi is off · simulated status";if(name==="touch")document.documentElement.classList.toggle("touch-friendly",!!enabled);toast((name==="wifi"?"Wi-Fi":name==="airplane"?"Airplane mode":name==="bluetooth"?"Bluetooth":"Touch-friendly controls")+" "+(enabled?"enabled":"disabled")+".");}
@@ -2429,6 +2546,102 @@ setTimeout(removeRetiredApps,900);
 })();
 </script>
 
+<style id="org-os-taskbar-redesign">
+#desktop{inset:0!important}
+.org-desktop-hero{right:54px;bottom:104px}
+#taskbar{
+  position:fixed!important;z-index:7001!important;inset:auto 0 0!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)!important;
+  align-items:center!important;gap:14px!important;width:100%!important;min-width:0!important;height:68px!important;
+  padding:0 20px!important;box-sizing:border-box!important;overflow:visible!important;
+  transform:none!important;pointer-events:auto!important;border:0!important;border-top:1px solid rgba(255,255,255,.13)!important;
+  border-radius:0!important;background:rgba(13,19,31,.78)!important;
+  box-shadow:0 -10px 38px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035)!important;
+  backdrop-filter:blur(30px) saturate(155%)!important;
+}
+#taskbar:before{display:none!important}
+.taskbar-start-group{display:flex;align-items:center;gap:12px;min-width:0}
+#taskbar #start-button{
+  flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;
+  display:grid!important;place-items:center!important;padding:0!important;border:1px solid transparent!important;
+  border-radius:12px!important;background:transparent!important;transition:background .16s,border-color .16s,transform .16s!important
+}
+#taskbar #start-button:hover,#taskbar #start-button.active{background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.10)!important}
+.start-logo{width:21px!important;height:21px!important;gap:2px!important;transform:none!important}
+.start-logo span{background:#a9c8ff!important;border-radius:1px!important}
+#taskbar #start-button:hover .start-logo span{background:#fff!important}
+.taskbar-search{
+  display:flex;align-items:center;gap:9px;width:clamp(150px,18vw,230px);height:40px;padding:0 11px;
+  box-sizing:border-box;border:1px solid rgba(255,255,255,.10);border-radius:11px;
+  background:rgba(255,255,255,.075);color:#bac5d6;transition:background .16s,border-color .16s,box-shadow .16s
+}
+.taskbar-search:focus-within{background:rgba(255,255,255,.12);border-color:rgba(162,192,255,.55);box-shadow:0 0 0 3px rgba(138,180,255,.12)}
+.taskbar-search>span{font-size:20px;line-height:1;color:#c5d0e0}
+#taskbar #task-search{flex:1 1 auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#f5f7fb!important;font-size:12px!important;outline:0!important}
+#taskbar #task-search::placeholder{color:#a7b2c4}
+.taskbar-search kbd{font:10px/1 ui-sans-serif,system-ui,sans-serif;white-space:nowrap;color:#97a4b8;border:1px solid rgba(255,255,255,.12);border-radius:5px;padding:4px 5px}
+#taskbar #task-apps{
+  justify-self:center;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  width:max-content!important;max-width:min(48vw,620px)!important;min-width:0!important;height:100%;margin:0!important;
+  overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important
+}
+#taskbar #task-apps::-webkit-scrollbar{display:none}
+#taskbar #task-apps .task-button{
+  position:relative!important;display:grid!important;place-items:center!important;flex:0 0 44px!important;
+  width:44px!important;min-width:44px!important;height:46px!important;padding:0!important;
+  border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;
+  font-size:21px!important;transition:background .15s,border-color .15s,transform .15s!important
+}
+#taskbar #task-apps .task-button:hover{transform:translateY(-3px)!important;background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.1)!important}
+#taskbar #task-apps .task-button.active{background:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.08)!important}
+#taskbar #task-apps .task-button.taskbar-pinned:before{inset:3px!important;border-radius:10px!important;border-color:rgba(255,255,255,.12)!important;opacity:1!important}
+#taskbar #task-apps .task-button.active:after,#taskbar #task-apps .task-button.running:not(.active):after{
+  content:""!important;position:absolute!important;left:50%!important;right:auto!important;bottom:1px!important;
+  width:5px!important;height:5px!important;transform:translateX(-50%)!important;border-radius:50%!important;
+  background:#a9c8ff!important;box-shadow:0 0 8px rgba(138,180,255,.55)
+}
+#taskbar #task-apps .task-button.active:after{width:14px!important;height:3px!important;bottom:0!important;border-radius:4px!important}
+#taskbar .tray{
+  justify-self:end;position:static!important;inset:auto!important;display:flex!important;align-items:center!important;
+  flex:0 0 auto!important;gap:10px!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important
+}
+.taskbar-status-icons{display:flex;align-items:center;gap:9px;color:#d5deeb;font-size:13px}
+.taskbar-status-icons span:last-child{font-size:12px;transform:rotate(-90deg)}
+#taskbar .tray #notify-button{
+  display:grid;place-items:center;width:34px;height:34px;padding:0!important;border:0!important;border-radius:10px!important;
+  background:transparent!important;color:#dce5f2!important;font-size:17px!important
+}
+#taskbar .tray #notify-button:hover{background:rgba(255,255,255,.10)!important}
+.taskbar-clock-wrap{min-width:76px;text-align:right;padding-left:9px;border-left:1px solid rgba(255,255,255,.12)}
+#taskbar #clock{min-width:0!important;font-size:11px!important;line-height:16px!important;color:#eef3fb!important;white-space:nowrap!important}
+#taskbar-edge{z-index:7003!important}
+body:not(.fullscreen-window) #taskbar{transform:none!important;pointer-events:auto!important}
+body.fullscreen-window:not(.taskbar-revealed) #taskbar{transform:translateY(calc(100% - 3px))!important;pointer-events:none!important}
+body.fullscreen-window.taskbar-revealed #taskbar{transform:none!important;pointer-events:auto!important}
+#start-menu{bottom:78px!important;left:12px!important}
+#notifications{bottom:78px!important;right:14px!important}
+@media(max-width:760px){
+  #taskbar{grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)!important;gap:5px!important;padding:0 10px!important;height:62px!important}
+  .taskbar-start-group{gap:6px}
+  .taskbar-search{width:clamp(115px,25vw,185px);height:38px}
+  .taskbar-search kbd,.taskbar-status-icons{display:none}
+  #taskbar #task-apps{max-width:45vw!important;gap:2px!important}
+  #taskbar #task-apps .task-button{flex-basis:39px!important;width:39px!important;min-width:39px!important;height:42px!important}
+  #taskbar .tray{gap:4px!important}
+  .taskbar-clock-wrap{min-width:58px;padding-left:5px}
+  #taskbar #clock{font-size:9px!important;line-height:13px!important}
+  .org-desktop-hero{right:20px;bottom:84px}
+}
+@media(max-width:480px){
+  #taskbar{grid-template-columns:42px minmax(0,1fr) max-content!important;padding:0 7px!important;gap:4px!important}
+  .taskbar-start-group{display:contents}
+  #taskbar #start-button{grid-column:1}
+  .taskbar-search{grid-column:2;width:100%;min-width:0}
+  #taskbar #task-apps{display:none!important}
+  #taskbar .tray{grid-column:3}
+  .taskbar-clock-wrap{display:none}
+}
+</style>
 </body>
 <style id="org-start-menu-widgets-final-fix">
 #start-menu .start-dashboard{display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(220px,.92fr)!important;min-height:0!important;flex:1 1 auto!important;overflow:hidden!important}
@@ -2534,4 +2747,172 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+<style id="org-studio-app-surfaces">
+body[data-app-theme="light"] .window:not(#win-orgstore):not(#win-welcome) .window-body,
+body[data-app-theme="dark"] .window:not(#win-orgstore) .window-body{
+  background:#171c28!important;color:#e8edf7!important
+}
+body[data-app-theme="light"] .window:not(#win-orgstore) .window-body h1,
+body[data-app-theme="light"] .window:not(#win-orgstore) .window-body h2,
+body[data-app-theme="light"] .window:not(#win-orgstore) .window-body h3,
+body[data-app-theme="light"] .window:not(#win-orgstore) .window-body strong,
+body[data-app-theme="light"] .window:not(#win-orgstore) .window-body label{color:#f0f4fb!important}
+body[data-app-theme="light"] .window:not(#win-orgstore) .window-body p,
+body[data-app-theme="light"] .window:not(#win-orgstore) .window-body small{color:#b2bdcf!important}
+body[data-app-theme="light"] .window:not(#win-orgstore) .window-body input:not([type="checkbox"]):not([type="range"]),
+body[data-app-theme="light"] .window:not(#win-orgstore) .window-body textarea,
+body[data-app-theme="light"] .window:not(#win-orgstore) .window-body select{
+  background:#111722!important;color:#edf2fb!important;border-color:#414b5f!important
+}
+#win-welcome .welcome-content{background:radial-gradient(circle at 90% 10%,rgba(99,132,198,.18),transparent 34%),linear-gradient(135deg,rgba(255,255,255,.025),transparent)!important}
+#win-welcome .welcome-content p{color:#c1cbd9!important}
+.note-sidebar{background:rgba(7,12,22,.25)!important}
+.note-editor{background:transparent!important}
+</style>
+<style id="org-os-taskbar-final">
+#desktop{inset:0!important}
+.org-desktop-hero{bottom:112px!important}
+#taskbar{
+  position:fixed!important;z-index:7001!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  width:100%!important;height:74px!important;min-width:0!important;box-sizing:border-box!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)!important;
+  align-items:center!important;justify-content:initial!important;gap:12px!important;padding:0 24px!important;
+  overflow:visible!important;transform:none!important;pointer-events:auto!important;
+  border:0!important;border-top:1px solid rgba(255,255,255,.16)!important;border-radius:0!important;
+  background:linear-gradient(180deg,rgba(19,27,42,.84),rgba(8,13,23,.94))!important;
+  box-shadow:0 -16px 42px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07)!important;
+  backdrop-filter:blur(32px) saturate(155%)!important
+}
+#taskbar:before{display:none!important}
+.taskbar-start-group{display:flex!important;align-items:center!important;justify-self:start!important;min-width:0!important;gap:12px!important}
+.taskbar-brand{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#f2f5fb;font-size:12px;font-weight:750;letter-spacing:.045em}
+.taskbar-brand-mark{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(166,196,255,.35);border-radius:8px;background:linear-gradient(145deg,#8fb8ff,#4772bd);color:#091425;font-size:14px;font-weight:900;box-shadow:0 4px 14px rgba(74,119,193,.25)}
+.taskbar-brand-os{color:#a7b3c5;font-weight:550}
+#taskbar #start-button{flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:11px!important;background:rgba(255,255,255,.075)!important}
+#taskbar #start-button:hover,#taskbar #start-button.active{background:rgba(143,184,255,.18)!important;border-color:rgba(143,184,255,.28)!important}
+.start-logo{width:19px!important;height:19px!important;gap:2px!important;transform:none!important}
+.start-logo span{background:#a9c8ff!important;border-radius:1px!important}
+#taskbar #task-search{display:block!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#f5f7fb!important;font-size:12px!important;outline:0!important}
+.taskbar-search{display:flex!important;align-items:center!important;gap:9px!important;width:clamp(150px,17vw,220px)!important;height:40px!important;box-sizing:border-box!important;padding:0 10px!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:11px!important;background:rgba(255,255,255,.065)!important}
+.taskbar-search:focus-within{background:rgba(255,255,255,.11)!important;border-color:rgba(162,192,255,.52)!important;box-shadow:0 0 0 3px rgba(138,180,255,.12)!important}
+.taskbar-search>span{font-size:19px!important;color:#c5d0e0!important}
+.taskbar-search kbd{font:10px/1 ui-sans-serif,system-ui,sans-serif!important;white-space:nowrap!important;color:#97a4b8!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:5px!important;padding:4px 5px!important}
+#taskbar #task-apps{justify-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;width:max-content!important;max-width:min(48vw,620px)!important;min-width:0!important;height:100%!important;margin:0!important;gap:5px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important}
+#taskbar #task-apps::-webkit-scrollbar{display:none!important}
+#taskbar #task-apps .task-button{position:relative!important;display:grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:46px!important;padding:0!important;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;font-size:21px!important;transition:background .15s,border-color .15s,transform .15s!important}
+#taskbar #task-apps .task-button:hover{transform:translateY(-3px)!important;background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.12)!important}
+#taskbar #task-apps .task-button.active{background:rgba(255,255,255,.085)!important;border-color:rgba(255,255,255,.08)!important}
+#taskbar #task-apps .task-button.taskbar-pinned:before{inset:3px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:9px!important;opacity:1!important}
+#taskbar #task-apps .task-button.active:after,#taskbar #task-apps .task-button.running:not(.active):after{content:""!important;position:absolute!important;left:50%!important;right:auto!important;bottom:1px!important;width:5px!important;height:5px!important;transform:translateX(-50%)!important;border-radius:50%!important;background:#a9c8ff!important}
+#taskbar #task-apps .task-button.active:after{width:14px!important;height:3px!important;bottom:0!important;border-radius:4px!important}
+#taskbar .tray{position:static!important;inset:auto!important;justify-self:end!important;display:flex!important;align-items:center!important;flex:0 0 auto!important;gap:10px!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important}
+.taskbar-status-icons{display:flex!important;align-items:center!important;gap:9px!important;color:#d5deeb!important;font-size:13px!important}
+.taskbar-status-icons span:last-child{font-size:12px!important;transform:rotate(-90deg)}
+#taskbar .tray #notify-button{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;padding:0!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#dce5f2!important;font-size:17px!important}
+#taskbar .tray #notify-button:hover{background:rgba(255,255,255,.10)!important}
+.taskbar-clock-wrap{min-width:76px!important;padding-left:9px!important;border-left:1px solid rgba(255,255,255,.12)!important;text-align:right!important}
+#taskbar #clock{min-width:0!important;font-size:11px!important;line-height:16px!important;color:#eef3fb!important;white-space:nowrap!important}
+#taskbar-edge{z-index:7003!important}
+body:not(.fullscreen-window) #taskbar{transform:none!important;pointer-events:auto!important}
+body.fullscreen-window:not(.taskbar-revealed) #taskbar{transform:translateY(calc(100% - 3px))!important;pointer-events:none!important}
+body.fullscreen-window.taskbar-revealed #taskbar{transform:none!important;pointer-events:auto!important}
+#start-menu{bottom:82px!important;left:12px!important}
+#notifications{bottom:82px!important;right:14px!important}
+@media(max-width:760px){
+  #taskbar{height:62px!important;gap:5px!important;padding:0 10px!important}
+  .taskbar-start-group{gap:6px!important}
+  .taskbar-brand{display:none!important}
+  .taskbar-search{width:clamp(115px,25vw,185px)!important;height:38px!important}
+  .taskbar-search kbd,.taskbar-status-icons{display:none!important}
+  #taskbar #task-apps{max-width:45vw!important;gap:2px!important}
+  #taskbar #task-apps .task-button{flex-basis:39px!important;width:39px!important;min-width:39px!important;height:42px!important}
+  #taskbar .tray{gap:4px!important}
+  .taskbar-clock-wrap{min-width:58px!important;padding-left:5px!important}
+  #taskbar #clock{font-size:9px!important;line-height:13px!important}
+  .org-desktop-hero{right:20px!important;bottom:84px!important}
+}
+@media(max-width:480px){
+  #taskbar{grid-template-columns:42px minmax(0,1fr) max-content!important;padding:0 7px!important;gap:4px!important}
+  .taskbar-start-group{display:contents!important}
+  #taskbar #start-button{grid-column:1!important}
+  .taskbar-search{grid-column:2!important;width:100%!important;min-width:0!important}
+  #taskbar #task-apps{display:none!important}
+  #taskbar .tray{grid-column:3!important}
+  .taskbar-clock-wrap{display:none!important}
+}
+</style>
+<style id="org-real-os-desktop">
+#desktop{
+  background:
+    radial-gradient(circle at 82% 12%,rgba(112,156,255,.38),transparent 24%),
+    radial-gradient(circle at 18% 78%,rgba(42,195,174,.16),transparent 26%),
+    linear-gradient(145deg,#07101f 0%,#111c33 52%,#0b1323 100%)!important
+}
+#desktop:before{
+  width:620px!important;height:620px!important;max-width:none!important;max-height:none!important;
+  right:-210px!important;top:-260px!important;transform:none!important;border-radius:50%!important;
+  border:1px solid rgba(169,200,255,.16)!important;
+  background:repeating-radial-gradient(circle,rgba(255,255,255,.035) 0 1px,transparent 1px 26px)!important
+}
+#desktop:after{background:linear-gradient(120deg,rgba(2,8,20,.20),transparent 48%,rgba(137,171,231,.08))!important}
+.desktop-icons{position:absolute!important;left:26px!important;top:24px!important;width:92px!important;height:auto!important;padding:0!important;display:grid!important;gap:8px!important}
+.desktop-icon{width:82px!important;min-height:78px!important;padding:7px 4px!important;border-radius:12px!important;color:#edf3fc!important;text-shadow:0 2px 8px #000!important}
+.desktop-icon .icon{width:44px!important;height:44px!important;font-size:26px!important;border-radius:12px!important;background:rgba(15,23,39,.58)!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:0 10px 24px rgba(0,0,0,.16)!important;backdrop-filter:blur(14px)}
+.org-workspace{position:absolute;z-index:2;right:42px;bottom:118px;width:min(620px,calc(100vw - 180px));color:#fff}
+.org-workspace-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.org-workspace-kicker{display:block;margin-bottom:7px;font-size:9px;letter-spacing:.22em;color:#9fb0c9}
+.org-workspace h1{margin:0;font-size:clamp(38px,5vw,68px);line-height:.95;font-weight:560;letter-spacing:-.06em;text-shadow:0 4px 24px rgba(0,0,0,.25)}
+.org-workspace-date{display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding:10px 12px;border:1px solid rgba(255,255,255,.10);border-radius:12px;background:rgba(11,18,32,.32);backdrop-filter:blur(14px);color:#fff}
+.org-workspace-date strong{font-size:22px;line-height:1;font-weight:520}
+.org-workspace-date span{font-size:9px;letter-spacing:.03em;color:#b2bfd2}
+.org-workspace-grid{display:grid!important;grid-template-columns:1.35fr 1fr 1fr!important;gap:10px!important}
+.org-focus-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:146px;padding:18px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(13,21,37,.58);backdrop-filter:blur(18px);box-shadow:0 16px 36px rgba(0,0,0,.16);text-align:left;color:#fff;overflow:hidden}
+.org-focus-card:after{content:"";position:absolute;right:-32px;top:-32px;width:110px;height:110px;border-radius:50%;background:rgba(146,178,238,.12)}
+.org-focus-card-secondary:after{background:rgba(83,191,177,.12)}
+.org-focus-card-accent:after{background:rgba(192,146,238,.13)}
+.org-focus-card-label{font-size:8px!important;letter-spacing:.16em!important;color:#9facbf!important;margin-bottom:auto}
+.org-focus-card strong{font-size:16px!important;line-height:1.25!important;margin-bottom:16px!important;color:#fff!important}
+.org-focus-card-action{font-size:10px!important;color:#bdc8d8!important}
+.org-focus-card-action b{float:right;margin-left:18px;color:#fff}
+.org-focus-card:hover{transform:translateY(-4px)!important;border-color:rgba(169,200,255,.28)!important;background:rgba(18,28,48,.72)!important}
+body.org-clean-desktop #win-welcome{display:none!important}
+@media(max-width:760px){
+  .desktop-icons{left:12px!important;top:12px!important;width:72px!important}
+  .desktop-icon{width:68px!important;min-height:70px!important;font-size:10px!important}
+  .desktop-icon .icon{width:40px!important;height:40px!important}
+  .org-workspace{right:14px!important;bottom:78px!important;width:calc(100vw - 96px)!important}
+  .org-workspace h1{font-size:36px!important}
+  .org-workspace-grid{grid-template-columns:1fr!important}
+  .org-focus-card{min-height:92px!important}
+  .org-focus-card:not(:first-child){display:none!important}
+  .org-workspace-date span{display:none!important}
+}
+</style>
+<script id="org-real-os-desktop-init">
+(function(){
+  const body=document.body;
+  body.classList.add('org-clean-desktop');
+  function closeWelcome(){
+    const welcome=document.getElementById('win-welcome');
+    if(welcome){welcome.classList.add('hidden');welcome.style.display='none'}
+  }
+  closeWelcome();
+  setTimeout(closeWelcome,100);
+  setTimeout(closeWelcome,700);
+  function updateWorkspaceTime(){
+    const now=new Date();
+    const time=document.getElementById('org-workspace-time');
+    const date=document.getElementById('org-workspace-date');
+    const greet=document.getElementById('org-greeting');
+    if(time)time.textContent=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+    if(date)date.textContent=now.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
+    if(greet){
+      const hour=now.getHours();
+      greet.textContent=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
+    }
+  }
+  updateWorkspaceTime();
+  setInterval(updateWorkspaceTime,30000);
+})();
+</script>
 </html>
