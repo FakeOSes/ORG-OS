@@ -26,9 +26,67 @@ hr{border:0;border-top:1px solid var(--line)}
 @media(max-width:620px){body{padding:13px}header{gap:10px;padding-bottom:13px;margin-bottom:15px}header .appicon{width:42px;height:42px}header h1{font-size:19px}.toolbar{margin:10px 0 14px}.toolbar button{padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
-</head><body><main><header><div class="glyph">⌘</div><div><h1>Regex Playground</h1><p>Test patterns against sample text and inspect every match.</p></div></header>
-<section class="grid"><div><label for="pattern">Regular expression</label><input id="pattern" value="\\bORG\\b" spellcheck="false"></div><div><label for="flags">Flags</label><select id="flags"><option value="g">g · all matches</option><option value="gi">gi · case-insensitive</option><option value="gm">gm · multiline</option><option value="gims">gims · all common flags</option><option value="i">i · first match, case-insensitive</option><option value="">none · first match</option></select></div></section><section><label for="source">Test text</label><textarea id="source" rows="7" spellcheck="false">Welcome to ORG OS. ORG OS has apps, windows, and tools.</textarea><div class="row" style="margin-top:12px"><span id="status" class="status">Ready</span><button id="run">Test pattern</button></div></section><section><h2>Highlighted matches</h2><div id="highlight" class="result"></div></section><section><h2>Match details</h2><div id="matches" class="result">Your matches will appear here.</div></section><script>
-const $=id=>document.getElementById(id);function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function run(){let p=$('pattern').value,t=$('source').value,f=$('flags').value;try{let re=new RegExp(p,f),found=[],m;if(re.global){while((m=re.exec(t))&&found.length<500){found.push({value:m[0],index:m.index,groups:m.slice(1)});if(!m[0].length)re.lastIndex++;}}else{m=re.exec(t);if(m)found.push({value:m[0],index:m.index,groups:m.slice(1)});}let html='',last=0;found.forEach(x=>{html+=esc(t.slice(last,x.index))+'<mark>'+esc(x.value)+'</mark>';last=x.index+x.value.length;});html+=esc(t.slice(last));$('highlight').innerHTML=html||'<span class="muted">No matches found.</span>';$('matches').textContent=found.length?found.map((x,i)=>(i+1)+'. "'+x.value+'" at index '+x.index+(x.groups.length?' · groups: '+JSON.stringify(x.groups):'')).join('\n'):'No matches.';$('status').textContent=found.length+' match'+(found.length===1?'':'es');}catch(e){$('status').textContent='Invalid pattern: '+e.message;$('highlight').textContent='Fix the pattern to see results.';$('matches').textContent=e.message;}}
-$('run').onclick=run;['pattern','flags','source'].forEach(id=>$(id).addEventListener('input',run));run();
-</script><style>mark{background:#d8b4fe;color:#26113d;border-radius:3px;padding:1px 2px}</style></main></body></html>
+<style id="playground-hub">
+:root{color-scheme:dark;--hub-bg:#090f1d;--hub-panel:rgba(18,28,47,.82);--hub-line:rgba(178,199,230,.14);--hub-text:#f3f6fc;--hub-muted:#a3b1c6;--hub-accent:#a8c6ff}
+body{min-height:100vh;padding:clamp(22px,6vw,72px);background:radial-gradient(ellipse at 12% 8%,rgba(90,125,194,.22),transparent 40%),radial-gradient(ellipse at 90% 95%,rgba(74,62,149,.17),transparent 38%),var(--hub-bg);color:var(--hub-text)}
+.hub-shell{width:min(100%,980px);margin:0 auto}
+.hub-topline{display:flex;align-items:center;gap:9px;color:#b8c5d8;font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+.hub-topline-mark{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--hub-line);border-radius:8px;background:rgba(255,255,255,.06);color:var(--hub-accent);font-weight:800}
+.hub-heading{display:block!important;margin:52px 0 34px!important;padding:0!important;border:0!important}
+.hub-eyebrow{display:block;margin-bottom:12px;color:var(--hub-accent);font-size:10px;font-weight:750;letter-spacing:.19em;text-transform:uppercase}
+.hub-heading h1{max-width:760px;margin:0;color:#f5f7fc;font-size:clamp(42px,8vw,76px);font-weight:680;line-height:.98;letter-spacing:-.065em}
+.hub-heading p{max-width:540px;margin:16px 0 0;color:var(--hub-muted);font-size:15px;line-height:1.65}
+.hub-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.hub-link,.hub-coming{position:relative;display:flex;min-height:230px;flex-direction:column;align-items:flex-start;justify-content:space-between;overflow:hidden;padding:24px;border:1px solid var(--hub-line);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 20px 55px rgba(0,0,0,.2);color:var(--hub-text);text-decoration:none;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.hub-link:before,.hub-coming:before{position:absolute;top:-74px;right:-46px;width:210px;height:210px;border:1px solid rgba(168,198,255,.17);border-radius:50%;content:"";box-shadow:0 0 0 24px rgba(168,198,255,.025),0 0 0 50px rgba(168,198,255,.02)}
+.hub-link:hover{transform:translateY(-4px);border-color:rgba(168,198,255,.48);background:linear-gradient(145deg,rgba(91,124,187,.23),rgba(255,255,255,.04))}
+.hub-link:focus-visible{outline:3px solid rgba(168,198,255,.55);outline-offset:3px}
+.hub-card-content,.hub-card-footer{position:relative;z-index:1}
+.hub-card-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:23px;border:1px solid rgba(168,198,255,.25);border-radius:15px;background:rgba(119,158,225,.13);color:#c3d8ff;font-size:22px}
+.hub-card-kicker{display:block;margin-bottom:8px;color:#a8b7cc;font-size:9px;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
+.hub-card-title{display:block;margin:0;color:#f4f7fc;font-size:23px;font-weight:650;letter-spacing:-.035em}
+.hub-card-description{display:block;max-width:350px;margin-top:8px;color:var(--hub-muted);font-size:12px;line-height:1.6}
+.hub-card-footer{display:flex;width:100%;align-items:center;justify-content:space-between;margin-top:28px;color:#dce7f8;font-size:11px}
+.hub-open-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--hub-line);border-radius:10px;background:rgba(255,255,255,.05);font-size:16px}
+.hub-coming{min-height:230px;border-style:dashed;background:rgba(255,255,255,.018);box-shadow:none}
+.hub-coming:before{border-color:rgba(255,255,255,.07);box-shadow:0 0 0 24px rgba(255,255,255,.014),0 0 0 50px rgba(255,255,255,.01)}
+.hub-coming .hub-card-icon{border-color:rgba(255,255,255,.10);background:rgba(255,255,255,.04);color:#b6c0d0}
+.hub-coming .hub-card-title{color:#d8dfeb}
+.hub-coming .hub-card-footer{color:#9aa8bb}
+.hub-footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--hub-line);color:#7f8da2;font-size:10px}
+@media(max-width:620px){body{padding:22px 16px}.hub-heading{margin:44px 0 26px}.hub-heading p{font-size:13px}.hub-grid{grid-template-columns:1fr;gap:11px}.hub-link,.hub-coming{min-height:195px;padding:20px}.hub-card-icon{margin-bottom:17px}.hub-card-title{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.hub-link{transition:none}}
+</style>
+</head>
+<body>
+<main class="hub-shell">
+  <div class="hub-topline"><span class="hub-topline-mark">⌘</span><span>ORG OS <span aria-hidden="true">/</span> Playground</span></div>
+  <header class="hub-heading">
+    <span class="hub-eyebrow">A collection of experiments</span>
+    <h1>Play something<br>different.</h1>
+    <p>Small creative projects, interactive experiments, and tools to explore. Pick a destination to jump in.</p>
+  </header>
+  <section class="hub-grid" aria-label="Playground links">
+    <a class="hub-link" href="https://editor.p5js.org/VUS/full/2swIHx0Sz" target="_blank" rel="noopener noreferrer">
+      <span class="hub-card-content">
+        <span class="hub-card-icon" aria-hidden="true">✳</span>
+        <span class="hub-card-kicker">Featured experiment</span>
+        <span class="hub-card-title">p5.js Playground</span>
+        <span class="hub-card-description">Open the interactive sketch in a new tab and give it a try.</span>
+      </span>
+      <span class="hub-card-footer"><span>Launch experience</span><span class="hub-open-icon" aria-hidden="true">↗</span></span>
+    </a>
+    <article class="hub-coming" aria-label="More projects coming soon">
+      <span class="hub-card-content">
+        <span class="hub-card-icon" aria-hidden="true">＋</span>
+        <span class="hub-card-kicker">The collection is growing</span>
+        <span class="hub-card-title">More coming soon</span>
+        <span class="hub-card-description">New links and experiments will show up here as they’re ready.</span>
+      </span>
+      <span class="hub-card-footer"><span>Stay curious</span><span aria-hidden="true">✦</span></span>
+    </article>
+  </section>
+  <footer class="hub-footer">ORG OS · Playground hub</footer>
+</main>
+</body>
+</html>
