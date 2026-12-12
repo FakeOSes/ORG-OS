@@ -91,7 +91,47 @@ h1 span {
     animation: lineReveal 2s ease 1s forwards;
 }
 
+/* 5-Day Countdown Styles */
+.countdown {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(12px, 3vw, 28px);
+    margin: 28px auto 0;
+    opacity: 0;
+    animation: fadeIn 2s ease 1.2s forwards;
+}
+
+.time-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: clamp(56px, 12vw, 84px);
+    padding: 12px 8px;
+    border: 1px solid #333;
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(4px);
+}
+
+.time-value {
+    font-size: clamp(24px, 5vw, 42px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 0 20px #ffffff25;
+    font-variant-numeric: tabular-nums;
+}
+
+.time-label {
+    margin-top: 6px;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: #777;
+    text-transform: uppercase;
+}
+
 .description {
+    margin-top: 28px;
     color: #aaa;
     font-size: clamp(12px, 2.5vw, 14px);
     letter-spacing: clamp(1px, .5vw, 3px);
@@ -191,6 +231,14 @@ audio {
         margin: 22px auto;
     }
 
+    .countdown {
+        gap: 8px;
+    }
+
+    .time-box {
+        padding: 10px 4px;
+    }
+
     .signature {
         margin-top: 24px;
     }
@@ -223,10 +271,29 @@ audio {
 
     <div class="line"></div>
 
+    <div class="countdown" id="countdown" aria-label="5 day countdown">
+        <div class="time-box">
+            <span class="time-value" id="days">05</span>
+            <span class="time-label">Days</span>
+        </div>
+        <div class="time-box">
+            <span class="time-value" id="hours">00</span>
+            <span class="time-label">Hours</span>
+        </div>
+        <div class="time-box">
+            <span class="time-value" id="minutes">00</span>
+            <span class="time-label">Mins</span>
+        </div>
+        <div class="time-box">
+            <span class="time-value" id="seconds">00</span>
+            <span class="time-label">Secs</span>
+        </div>
+    </div>
+
     <p class="description">
         A new era is approaching.<br>
         Prepare for something extraordinary.<br>
-        1 Whole month of work.
+        2 Whole months of work.
     </p>
 
     <div class="signature">
@@ -253,6 +320,44 @@ audio {
 </footer>
 
 <script>
+// 5-Day Countdown Logic
+const STORAGE_KEY = 'org_os_1_2_target';
+const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
+
+// Tip: Replace this with a fixed timestamp (e.g., new Date('2026-12-17T14:00:00Z').getTime())
+// if you want all visitors to share the exact same global launch time.
+let targetDate = localStorage.getItem(STORAGE_KEY);
+if (!targetDate) {
+    targetDate = Date.now() + FIVE_DAYS_MS;
+    localStorage.setItem(STORAGE_KEY, targetDate);
+} else {
+    targetDate = Number(targetDate);
+}
+
+const daysEl = document.getElementById('days');
+const hoursEl = document.getElementById('hours');
+const minutesEl = document.getElementById('minutes');
+const secondsEl = document.getElementById('seconds');
+
+function updateCountdown() {
+    const now = Date.now();
+    const distance = Math.max(0, targetDate - now);
+
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+    daysEl.textContent = String(days).padStart(2, '0');
+    hoursEl.textContent = String(hours).padStart(2, '0');
+    minutesEl.textContent = String(minutes).padStart(2, '0');
+    secondsEl.textContent = String(seconds).padStart(2, '0');
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// Secret Demo Code
 let demoCode = '';
 document.addEventListener('keydown', (event) => {
     if (!/^[0-9]$/.test(event.key)) {
