@@ -875,6 +875,7 @@ body{background:#09101d}
   <div class="tablet-overview-heading"><div><span class="settings-eyebrow">MULTITASKING</span><h2>Open apps</h2></div><button type="button" onclick="toggleTabletOverview()" aria-label="Close open apps">×</button></div>
   <div id="tablet-overview-grid" class="tablet-overview-grid"></div>
 </section>
+<button id="tablet-start-edge" class="tablet-start-edge" type="button" onclick="openTabletStartMenu()" aria-label="Open Start menu; swipe right from this edge" title="Swipe right or tap to open apps"><span aria-hidden="true">›</span><small>APPS</small></button>
 <div id="taskbar-edge" aria-label="Show taskbar" role="button" tabindex="0"></div>
 
 <div id="start-menu" class="panel">
@@ -1251,11 +1252,13 @@ function toggleTabletOverview(){
  panel.classList.toggle("open",opening);panel.setAttribute("aria-hidden",String(!opening));
  if(opening)renderTabletOverview();
 }
+function openTabletStartMenu(){if(document.documentElement.dataset.deviceMode==="tablet"&&!$("start-menu").classList.contains("open")&&typeof window.toggleStart==="function")window.toggleStart();}
 function handleTabletGesture(startX,startY,endX,endY){
  if(document.documentElement.dataset.deviceMode!=="tablet")return false;
  const dx=endX-startX,dy=endY-startY;
- if(startX<=28&&dx>95&&Math.abs(dy)<55){
-  if(!$("start-menu").classList.contains("open")&&typeof window.toggleStart==="function")window.toggleStart();
+ const launcherEdge=Math.max(72,Math.min(120,innerWidth*.12));
+ if(startX<=launcherEdge&&dx>95&&Math.abs(dy)<65){
+  openTabletStartMenu();
  }
  else if(Math.abs(dx)<=55&&startY>=innerHeight-100&&dy<-85)tabletGoHome();
  else if(Math.abs(dx)<=55&&startY<=24&&dy>95)toggleNotifications();
@@ -1280,7 +1283,8 @@ document.addEventListener("touchstart",event=>{
 document.addEventListener("touchmove",event=>{
  const start=tabletTouchStart;if(document.documentElement.dataset.deviceMode!=="tablet"||!start)return;
  const touch=[...event.changedTouches].find(item=>item.identifier===start.id);
- if(touch&&start.x<=28&&touch.clientX-start.x>45&&Math.abs(touch.clientY-start.y)<55)event.preventDefault();
+ const launcherEdge=Math.max(72,Math.min(120,innerWidth*.12));
+ if(touch&&start.x<=launcherEdge&&touch.clientX-start.x>45&&Math.abs(touch.clientY-start.y)<65)event.preventDefault();
 },{passive:false});
 document.addEventListener("touchend",event=>{
  const start=tabletTouchStart;tabletTouchStart=null;if(!start)return;
@@ -1575,7 +1579,7 @@ $("taskbar").addEventListener("contextmenu",e=>{
 });
 
 $("desktop").addEventListener("contextmenu",e=>{e.preventDefault();const node=e.target.closest("[data-file-id]");if(node){const fileId=node.dataset.fileId;contextTarget=fileId;showContextMenu(e.clientX,e.clientY,[{label:"Open",action:()=>fileOpenItem(fileId)},{label:"New folder",action:()=>fileCreateFolder(fileId)},{label:"New file",action:()=>fileCreateFile(fileId)},{separator:true},{label:"Rename",action:()=>fileRenameSelected(fileId)},{label:"Delete",action:()=>fileDeleteSelected(fileId)},{separator:true},{label:"Refresh",action:()=>renderFilesApp()}],"File actions");return;}const icon=e.target.closest(".desktop-icon");if(icon){const appKey=icon.dataset.open;contextTarget=appKey;showContextMenu(e.clientX,e.clientY,[{label:"Open",action:()=>openApp(appKey)},{label:"Open Files",action:()=>openApp("files")},{separator:true},{label:"Personalize",action:()=>openApp("settings")},{label:"Refresh desktop",action:refreshDesktop}],"Desktop item");return;}contextTarget=null;showContextMenu(e.clientX,e.clientY,[{label:"Open Files",action:()=>openApp("files")},{label:"New folder",action:()=>{openApp("files");fileCreateFolder("root");}},{label:"New file",action:()=>{openApp("files");fileCreateFile("root");}},{separator:true},{label:"Open Notes",action:()=>{openApp("notes");newNote();}},{label:"Open Terminal",action:()=>openApp("terminal")},{label:"Personalize",action:()=>openApp("settings")},{separator:true},{label:"Refresh desktop",action:refreshDesktop}],"Desktop");});
-document.addEventListener("click",e=>{if(!e.target.closest("#context-menu"))hideContext();if(!e.target.closest("#start-menu")&&!e.target.closest("#start-button")&&!e.target.closest("#task-search"))$("start-menu").classList.remove("open");if(!e.target.closest("#notifications")&&!e.target.closest("#notify-button"))$("notifications").classList.remove("open");});
+document.addEventListener("click",e=>{if(!e.target.closest("#context-menu"))hideContext();if(!e.target.closest("#start-menu")&&!e.target.closest("#start-button")&&!e.target.closest("#task-search")&&!e.target.closest("#tablet-start-edge"))$("start-menu").classList.remove("open");if(!e.target.closest("#notifications")&&!e.target.closest("#notify-button"))$("notifications").classList.remove("open");});
 function updateClock(){const d=new Date();$("clock").innerHTML=formatDesktopTime(d)+"<br>"+d.toLocaleDateString([],{month:"numeric",day:"numeric",year:"numeric"});}
 updateClock();setInterval(updateClock,15000);
 function getNotes(){return safeGet("desktop.notes",[])}
@@ -3215,6 +3219,16 @@ html[data-device-mode="tablet"] #taskbar .taskbar-language,html[data-device-mode
 html[data-device-mode="tablet"] #taskbar .taskbar-clock-wrap{min-width:78px!important;padding-left:8px!important}
 html[data-device-mode="tablet"] #start-menu{left:50%!important;transform:translateX(-50%)!important}
 html[data-device-mode="tablet"] .tablet-overview{bottom:100px}
+.tablet-start-edge{display:none}
+html[data-device-mode="tablet"] .tablet-start-edge{
+ position:fixed;z-index:6999;left:0;top:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ width:28px;height:104px;transform:translateY(-50%);border:1px solid #ffffff25;border-left:0;border-radius:0 15px 15px 0;
+ background:rgba(9,15,27,.86);box-shadow:4px 0 18px #0005;color:#dce8fa;touch-action:pan-y
+}
+html[data-device-mode="tablet"] .tablet-start-edge span{font-size:27px;line-height:1}
+html[data-device-mode="tablet"] .tablet-start-edge small{font-size:7px;letter-spacing:.08em;writing-mode:vertical-rl}
+html[data-device-mode="tablet"] .tablet-start-edge:hover{width:34px;background:rgba(31,47,72,.96)}
+html[data-device-mode="tablet"] .tablet-start-edge:focus-visible{outline:2px solid var(--accent,#60a5fa);outline-offset:2px}
 @media(max-width:600px){
  html[data-device-mode="tablet"] #taskbar{width:calc(100vw - 16px)!important;gap:6px!important;padding:7px!important}
  html[data-device-mode="tablet"] .tablet-navigation{gap:3px}
