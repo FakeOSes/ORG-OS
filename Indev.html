@@ -1064,6 +1064,7 @@ Type "help" to see available commands.
 <div class="settings-card settings-option-row"><div><strong>Airplane mode</strong><small>Turn off simulated wireless connections.</small></div><label class="settings-switch"><input type="checkbox" id="setting-airplane" onchange="saveFeatureToggle('airplane',this.checked)"><span></span></label></div>
 <div class="settings-card"><strong>Connection status</strong><small id="network-status">Checking local desktop status…</small></div></div>
 <div id="settings-pane-devices" class="settings-pane"><div class="settings-page-head"><div class="settings-eyebrow">HARDWARE</div><h2>Bluetooth & devices</h2><p>Device preferences for this browser-based desktop.</p></div>
+<div class="settings-card settings-mode-card"><div class="settings-mode-copy"><strong>Device mode</strong><small>Choose a touch-first tablet layout or the classic resizable desktop.</small></div><div class="settings-mode-picker" role="group" aria-label="Device mode"><button type="button" class="settings-mode-choice" data-device-mode-choice="computer" aria-pressed="true" onclick="setDeviceMode('computer')"><span>▣</span><strong>Computer</strong><small>Floating windows</small></button><button type="button" class="settings-mode-choice" data-device-mode-choice="tablet" aria-pressed="false" onclick="setDeviceMode('tablet')"><span>▤</span><strong>Tablet</strong><small>Touch-first, full-screen apps</small></button></div><small class="settings-help">Tablet mode changes the ORG-OS layout only; it does not change your device settings.</small></div>
 <div class="settings-card settings-option-row"><div><strong>Bluetooth</strong><small>Toggle the simulated Bluetooth status.</small></div><label class="settings-switch"><input type="checkbox" id="setting-bluetooth" onchange="saveFeatureToggle('bluetooth',this.checked)"><span></span></label></div>
 <div class="settings-card settings-option-row"><div><strong>Touch-friendly controls</strong><small>Increase clickable control spacing.</small></div><label class="settings-switch"><input type="checkbox" id="setting-touch" onchange="saveFeatureToggle('touch',this.checked)"><span></span></label></div>
 <div class="settings-card"><strong>Connected devices</strong><small>This browser app does not directly manage physical Bluetooth devices.</small></div></div>
@@ -1550,12 +1551,14 @@ function clearUploadedWallpaper(){safeSet("desktop.wallpaperData","");safeSet("d
 function setTaskbarOpacity(value){const n=Math.max(55,Math.min(100,Number(value)||86));$("taskbar").style.backgroundColor="rgba(18,25,38,"+(n/100)+")";$("taskbar-opacity-value").textContent=n+"%";safeSet("desktop.taskbarOpacity",n);}
 function setDesktopLabels(enabled){document.querySelector(".desktop-icons").style.visibility=enabled?"visible":"hidden";safeSet("desktop.labels",enabled);}
 function setWindowAnimations(enabled){document.documentElement.classList.toggle("no-window-animations",!enabled||safeGet("desktop.reduceMotion",false));safeSet("desktop.animations",enabled);}
+function applyDeviceMode(mode){mode=mode==="tablet"?"tablet":"computer";document.documentElement.dataset.deviceMode=mode;document.querySelectorAll("[data-device-mode-choice]").forEach(button=>{const selected=button.dataset.deviceModeChoice===mode;button.classList.toggle("active",selected);button.setAttribute("aria-pressed",String(selected));});}
+function setDeviceMode(mode){mode=mode==="tablet"?"tablet":"computer";if(safeGet("desktop.deviceMode","computer")===mode)return;safeSet("desktop.deviceMode",mode);applyDeviceMode(mode);toast(mode==="tablet"?"Tablet mode enabled.":"Computer mode enabled.");}
 function saveWelcomeSetting(enabled){safeSet("desktop.showWelcome",enabled)}
-function resetSettings(){["desktop.accentName","desktop.wallpaper","desktop.wallpaperUrl","desktop.showWelcome","desktop.taskbarOpacity","desktop.labels","desktop.animations"].forEach(k=>localStorage.removeItem(k));setAccent("blue");setWallpaper(WALLPAPER_DEFAULT);$("welcome-setting").checked=true;$("wallpaper-url").value="";$("taskbar-opacity").value=86;$("taskbar-opacity-value").textContent="86%";setTaskbarOpacity(86);$("desktop-labels").checked=true;setDesktopLabels(true);$("window-animations").checked=true;setWindowAnimations(true);toast("Settings restored to defaults.");}
+function resetSettings(){["desktop.accentName","desktop.wallpaper","desktop.wallpaperUrl","desktop.showWelcome","desktop.taskbarOpacity","desktop.labels","desktop.animations"].forEach(k=>localStorage.removeItem(k));safeSet("desktop.deviceMode","computer");setAccent("blue");setWallpaper(WALLPAPER_DEFAULT);$("welcome-setting").checked=true;$("wallpaper-url").value="";$("taskbar-opacity").value=86;$("taskbar-opacity-value").textContent="86%";setTaskbarOpacity(86);$("desktop-labels").checked=true;setDesktopLabels(true);$("window-animations").checked=true;setWindowAnimations(true);applyDeviceMode("computer");toast("Settings restored to defaults.");}
 function setAppTheme(theme){const allowed=["light","dark","system"];if(!allowed.includes(theme))theme="system";try{localStorage.setItem("orgos.appTheme",theme);}catch(e){}applyAppTheme(theme);safeSet("desktop.visualTheme","");document.querySelectorAll("[data-preset]").forEach(b=>b.classList.remove("active"));}
 function applyAppTheme(theme){const resolved=theme==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):theme;document.body.dataset.appTheme=resolved;document.documentElement.style.colorScheme=resolved;document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===theme));}
 function loadAppTheme(){let theme="system";try{theme=localStorage.getItem("orgos.appTheme")||"system";}catch(e){}applyAppTheme(theme);const pane=document.getElementById("settings-pane-appearance");if(pane)pane.dataset.selectedTheme=theme;loadVisualTheme();renderCustomThemes();const active=safeGet("desktop.activeCustomTheme","");if(active&&getCustomThemes().some(t=>t.id===active)){const t=getCustomThemes().find(t=>t.id===active);$("custom-theme-name").value="";$("custom-theme-accent").value=t.accent;$("custom-theme-mode").value=t.mode;$("custom-theme-wallpaper").value=t.wallpaper;$("custom-theme-opacity").value=t.opacity;$("custom-theme-opacity-label").textContent=t.opacity+"%";$("custom-theme-animations").checked=t.animations;}}
-function loadSettings(){setAccent(safeGet("desktop.accentName","blue"));const wallpaperKey=safeGet("desktop.wallpaper",WALLPAPER_DEFAULT);$("welcome-setting").checked=safeGet("desktop.showWelcome",true);$("taskbar-opacity").value=safeGet("desktop.taskbarOpacity",86);$("taskbar-opacity-value").textContent=$("taskbar-opacity").value+"%";setTaskbarOpacity($("taskbar-opacity").value);$("desktop-labels").checked=safeGet("desktop.labels",true);setDesktopLabels($("desktop-labels").checked);$("window-animations").checked=safeGet("desktop.animations",true);setWindowAnimations($("window-animations").checked);if(wallpaperKey==="custom"){const url=safeGet("desktop.wallpaperData",safeGet("desktop.wallpaperUrl",""));$("wallpaper").value="custom";$("wallpaper-url").value=url;if(url)setWallpaper(url);}else setWallpaper(normalizeWallpaperKey(wallpaperKey));selectSettingsTab("general");syncExtraSettings();}
+function loadSettings(){setAccent(safeGet("desktop.accentName","blue"));applyDeviceMode(safeGet("desktop.deviceMode","computer"));const wallpaperKey=safeGet("desktop.wallpaper",WALLPAPER_DEFAULT);$("welcome-setting").checked=safeGet("desktop.showWelcome",true);$("taskbar-opacity").value=safeGet("desktop.taskbarOpacity",86);$("taskbar-opacity-value").textContent=$("taskbar-opacity").value+"%";setTaskbarOpacity($("taskbar-opacity").value);$("desktop-labels").checked=safeGet("desktop.labels",true);setDesktopLabels($("desktop-labels").checked);$("window-animations").checked=safeGet("desktop.animations",true);setWindowAnimations($("window-animations").checked);if(wallpaperKey==="custom"){const url=safeGet("desktop.wallpaperData",safeGet("desktop.wallpaperUrl",""));$("wallpaper").value="custom";$("wallpaper-url").value=url;if(url)setWallpaper(url);}else setWallpaper(normalizeWallpaperKey(wallpaperKey));selectSettingsTab("general");syncExtraSettings();}
  loadAppTheme();
 Array.from(document.querySelectorAll(".color-dot")).forEach(dot=>dot.addEventListener("click",()=>setAccent(dot.dataset.accent)));
 
@@ -3050,6 +3053,36 @@ body.fullscreen-window.taskbar-revealed #taskbar{transform:none!important;pointe
   #taskbar #task-apps{display:none!important}
   #taskbar .tray{grid-column:3!important}
   .taskbar-clock-wrap{display:none!important}
+}
+</style>
+<style id="org-device-mode-style">
+.settings-mode-card{display:grid;gap:14px}
+.settings-mode-copy{display:grid;gap:4px}
+.settings-mode-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.settings-mode-choice{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:2px 10px;min-height:64px;padding:10px 12px;border:1px solid var(--border,#d6dce7);border-radius:11px;background:var(--panel,#fff);color:var(--text,#1e293b);text-align:left;cursor:pointer}
+.settings-mode-choice>span{grid-row:span 2;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:rgba(100,116,139,.12);font-size:18px}
+.settings-mode-choice strong{font-size:12px}
+.settings-mode-choice small{font-size:10px;color:var(--muted,#64748b)}
+.settings-mode-choice.active{border-color:var(--accent,#60a5fa);background:var(--accent-soft,#60a5fa20);box-shadow:0 0 0 1px var(--accent,#60a5fa) inset}
+.settings-mode-choice:focus-visible{outline:2px solid var(--accent,#60a5fa);outline-offset:2px}
+html[data-device-mode="tablet"] #taskbar{height:76px!important;padding:8px 13px!important;gap:10px!important}
+html[data-device-mode="tablet"] #taskbar #start-button{flex-basis:52px!important;width:52px!important;min-width:52px!important;height:52px!important}
+html[data-device-mode="tablet"] #taskbar #task-search{height:48px!important}
+html[data-device-mode="tablet"] #taskbar #task-apps .task-button{flex-basis:50px!important;width:50px!important;min-width:50px!important;height:50px!important}
+html[data-device-mode="tablet"] #taskbar .tray button{min-width:44px!important;min-height:44px!important}
+html[data-device-mode="tablet"] #taskbar #clock{font-size:12px!important}
+html[data-device-mode="tablet"] .window:not(.hidden){position:fixed!important;inset:8px 8px 84px!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;border-radius:18px!important}
+html[data-device-mode="tablet"] .titlebar{min-height:54px!important;padding:8px 12px!important}
+html[data-device-mode="tablet"] .window-controls button{min-width:44px!important;min-height:44px!important}
+html[data-device-mode="tablet"] #start-menu{left:12px!important;bottom:88px!important;width:min(760px,calc(100vw - 24px))!important;height:min(720px,calc(100dvh - 108px))!important}
+html[data-device-mode="tablet"] .desktop-icon{min-width:84px!important;min-height:84px!important}
+@media(max-width:600px){
+  .settings-mode-picker{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  html[data-device-mode="tablet"] #taskbar{height:76px!important}
+  html[data-device-mode="tablet"] .window:not(.hidden){inset:5px 5px 82px!important}
+  html[data-device-mode="tablet"] #start-menu{left:8px!important;bottom:84px!important;width:calc(100vw - 16px)!important;height:calc(100dvh - 98px)!important}
 }
 </style>
 </html>
