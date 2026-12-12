@@ -7,7 +7,7 @@ Each app lives in its own folder under `apps/<app-id>/` and contains:
 ## Apps
 - [Calendar](calendar/index.html) — Plan events with month navigation and saved appointments.
 - [ORG Paint](paint/index.html) — Draw freely, pick colors, undo, and export your canvas.
-- [ORG Music](music/index.html) — Play audio files locally with a queue and playback controls.
+- [ORG Music](music/index.html) — Open the hosted ORG Music player.
 - [Tasks](tasks/index.html) — Organize to-dos with priorities, due dates, and filters.
 - [ORG Photos](photos/index.html) — Browse local images in a thumbnail gallery and preview them.
 - [Weather](weather/index.html) — A clean weather dashboard with city search and a saved location.

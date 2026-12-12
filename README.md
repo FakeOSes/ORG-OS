@@ -24,7 +24,7 @@ Don't forget to check out all our links we have
 | --- | --- |
 | Calendar | Month view and saved appointments |
 | ORG Paint | Draw, choose colors, undo, and export your canvas |
-| ORG Music | Play local audio files with playback controls |
+| ORG Music | Open the hosted ORG Music player |
 | Tasks | Organize to-dos, priorities, and due dates |
 | ORG Photos | Browse and preview local images |
 | Weather | City-search weather dashboard |
