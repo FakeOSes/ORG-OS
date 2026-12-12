@@ -916,13 +916,27 @@ body{background:#09101d}
   </header>
   <div class="window-body org-workspace">
     <header class="org-workspace-head">
-      <div><span class="org-workspace-kicker">WORKSPACE 01</span><h1 id="org-greeting">Good afternoon</h1></div>
+      <div><span class="org-workspace-kicker">YOUR DESKTOP</span><h1 id="org-greeting">Good afternoon</h1><p class="org-workspace-subtitle">A home for your notes, files, and next ideas.</p></div>
       <div class="org-workspace-date"><strong id="org-workspace-time">4:32</strong><span id="org-workspace-date-label">Friday, December 11</span></div>
     </header>
-    <section class="org-workspace-grid" aria-label="Desktop overview">
-      <button class="org-focus-card" type="button" onclick="openApp('notes')"><span class="org-focus-card-label">QUICK NOTE</span><strong>Capture an idea</strong><span class="org-focus-card-action">Open Notes <b>→</b></span></button>
-      <button class="org-focus-card org-focus-card-secondary" type="button" onclick="openApp('files')"><span class="org-focus-card-label">FILES</span><strong>Continue working</strong><span class="org-focus-card-action">Browse <b>→</b></span></button>
-      <button class="org-focus-card org-focus-card-accent" type="button" onclick="openApp('orgstore')"><span class="org-focus-card-label">ORG STORE</span><strong>Discover apps</strong><span class="org-focus-card-action">Explore <b>→</b></span></button>
+    <section class="org-workspace-stats" aria-label="Workspace overview">
+      <div><strong id="org-workspace-note-count">0</strong><span>Notes</span></div>
+      <div><strong id="org-workspace-file-count">0</strong><span>Files & folders</span></div>
+      <button type="button" onclick="openApp('orgstore')"><strong>＋</strong><span>Explore apps</span></button>
+    </section>
+    <div class="org-workspace-layout">
+      <section class="org-workspace-main" aria-label="Quick actions">
+        <div class="org-workspace-section-heading"><div><span class="org-workspace-kicker">GET INTO FLOW</span><h2>What would you like to work on?</h2></div></div>
+        <div class="org-workspace-actions">
+          <button type="button" class="org-workspace-action org-workspace-action-primary" onclick="openApp('notes');newNote()"><span class="org-workspace-action-icon">＋</span><span><strong>Capture an idea</strong><small>Start a new note</small></span><b>→</b></button>
+          <button type="button" class="org-workspace-action" onclick="openApp('files');fileCreateFile('root')"><span class="org-workspace-action-icon">▤</span><span><strong>Create a document</strong><small>Write a text file</small></span><b>→</b></button>
+          <button type="button" class="org-workspace-action" onclick="openApp('files')"><span class="org-workspace-action-icon">▣</span><span><strong>Browse your files</strong><small>Organize folders and files</small></span><b>→</b></button>
+        </div>
+      </section>
+      <aside class="org-workspace-recent" aria-label="Recent work">
+        <div class="org-workspace-section-heading"><div><span class="org-workspace-kicker">PICK UP WHERE YOU LEFT OFF</span><h2>Recent work</h2></div><button type="button" class="org-workspace-text-button" onclick="openApp('files')">All files →</button></div>
+        <div id="org-workspace-recent-list" class="org-workspace-recent-list"><p class="org-workspace-empty">Your recent notes and files will show up here.</p></div>
+      </aside>
     </section>
   </div>
 </section>
@@ -1188,7 +1202,7 @@ window.addEventListener("load",()=>setTimeout(hideSplash,1650));
 
 function getTopVisibleApp(){let topName="",topZ=-Infinity;document.querySelectorAll(".window").forEach(win=>{if(win.classList.contains("hidden"))return;const z=Number.parseInt(win.style.zIndex||"0",10)||0;if(z>=topZ){topZ=z;topName=win.id.replace(/^win-/,"");}});return topName;}
 function syncTaskbar(activeName){renderTaskbarPins();const visibleTop=getTopVisibleApp();if(!activeName||!$("win-"+activeName)||$("win-"+activeName).classList.contains("hidden"))activeName=visibleTop;else if(visibleTop&&Number.parseInt($("win-"+activeName).style.zIndex||"0",10)<Number.parseInt($("win-"+visibleTop).style.zIndex||"0",10))activeName=visibleTop;document.querySelectorAll(".task-button[data-app]").forEach(item=>{const name=item.dataset.app,win=$("win-"+name),visible=!!win&&!win.classList.contains("hidden"),running=!!win&&(visible||win.dataset.launched==="true"),pinned=getTaskbarPinnedKeys().includes(name);item.classList.toggle("running",running);item.classList.toggle("active",visible&&name===activeName);item.classList.toggle("taskbar-pinned",pinned);item.setAttribute("aria-label",(APP_NAMES[name]?.title||name)+(running?", running":""));item.title=(APP_NAMES[name]?.title||name)+(running?" — running":pinned?" — pinned":"");if(!pinned&&!running)item.remove();});} function focusApp(name){const win=$("win-"+name);if(!win||win.classList.contains("hidden"))return;win.style.zIndex=++zIndex;syncTaskbar(name);}
-function openApp(name){if(name==="welcome"&&safeGet("desktop.welcomeRemoved",false)){toast("Welcome has been removed. Restore it in Settings → Apps.");return;}let win=$("win-"+name);if(name==="files")renderFilesApp();if(name==="widgets"){renderWidgets();renderOrgWidgetGallery();if(!window.__orgWidgetLibraryRequested){window.__orgWidgetLibraryRequested=true;loadOrgWidgetLibrary();}}if(!win){const installed=getInstalledApps().find(app=>app.appKey===name||app.key===name);if(installed){openInstalledApp(installed.key);return;}return;}if(name==="orgstore")renderOrgStore();makeTaskButton(name);win.dataset.launched="true";$("start-menu").classList.remove("open");$("notifications").classList.remove("open");win.classList.remove("hidden");if(name==="orgstore"&&win.dataset.storePositioned!=="true"){win.style.left=Math.max(8,(innerWidth-win.offsetWidth)/2)+"px";win.style.top=Math.max(8,(innerHeight-win.offsetHeight)/2)+"px";win.dataset.storePositioned="true";}win.style.zIndex=++zIndex;syncTaskbar(name);}
+function openApp(name){if(name==="welcome"&&safeGet("desktop.welcomeRemoved",false)){toast("Welcome has been removed. Restore it in Settings → Apps.");return;}let win=$("win-"+name);if(name==="files")renderFilesApp();if(name==="workspace")renderWorkspace();if(name==="widgets"){renderWidgets();renderOrgWidgetGallery();if(!window.__orgWidgetLibraryRequested){window.__orgWidgetLibraryRequested=true;loadOrgWidgetLibrary();}}if(!win){const installed=getInstalledApps().find(app=>app.appKey===name||app.key===name);if(installed){openInstalledApp(installed.key);return;}return;}if(name==="orgstore")renderOrgStore();makeTaskButton(name);win.dataset.launched="true";$("start-menu").classList.remove("open");$("notifications").classList.remove("open");win.classList.remove("hidden");if(name==="orgstore"&&win.dataset.storePositioned!=="true"){win.style.left=Math.max(8,(innerWidth-win.offsetWidth)/2)+"px";win.style.top=Math.max(8,(innerHeight-win.offsetHeight)/2)+"px";win.dataset.storePositioned="true";}win.style.zIndex=++zIndex;syncTaskbar(name);}
 function closeApp(name){const win=$("win-"+name);if(win){win.classList.add("hidden");win.dataset.launched="false";}syncFullscreenTaskbar();syncTaskbar("");}
 function minimizeApp(name){const win=$("win-"+name);if(!win)return;win.classList.add("hidden");win.dataset.lastAction="minimized";syncFullscreenTaskbar();syncTaskbar("");}
 function syncFullscreenTaskbar(){const active=[...document.querySelectorAll(".window")].some(w=>w.classList.contains("maximized")&&!w.classList.contains("hidden")&&getComputedStyle(w).display!=="none");document.body.classList.toggle("fullscreen-window",active);if(!active)document.body.classList.remove("taskbar-revealed");}
@@ -1472,6 +1486,40 @@ updateClock();setInterval(updateClock,15000);
 function getNotes(){return safeGet("desktop.notes",[])}
 function saveNotes(notes){safeSet("desktop.notes",notes)}
 function renderNotes(){const notes=getNotes(),host=$("note-list");host.replaceChildren();if(!notes.length){const p=document.createElement("div");p.className="empty";p.textContent="No notes yet.";host.appendChild(p);return;}notes.forEach(note=>{const item=document.createElement("button");item.type="button";item.className="note-item"+(note.id===activeNoteId?" selected":"");item.textContent=note.title||"Untitled";item.addEventListener("click",()=>{activeNoteId=note.id;renderNotes();$("note-title").value=note.title||"";$("note-text").value=note.text||"";$("note-status").textContent="Saved locally";});host.appendChild(item);});}
+function renderWorkspace(){
+ const notes=getNotes().filter(note=>note&&typeof note==="object");
+ const tree=getFilesTree(),files=tree.items.filter(item=>item&&item.id!=="root");
+ const noteCount=$("org-workspace-note-count"),fileCount=$("org-workspace-file-count"),host=$("org-workspace-recent-list");
+ if(noteCount)noteCount.textContent=String(notes.length);
+ if(fileCount)fileCount.textContent=String(files.length);
+ if(!host)return;
+ host.replaceChildren();
+ const recent=[
+  ...notes.map(note=>({kind:"note",id:note.id,title:note.title||"Untitled note",icon:"📝",updated:Number(note.updated)||0,detail:"Note"})),
+  ...files.map(file=>({kind:"file",id:file.id,title:file.name||"Untitled",icon:file.type==="folder"?"📁":"📄",updated:Number(file.updatedAt||file.createdAt)||0,detail:file.type==="folder"?"Folder":"File"}))
+ ].sort((a,b)=>b.updated-a.updated).slice(0,6);
+ if(!recent.length){
+  const empty=document.createElement("p");empty.className="org-workspace-empty";empty.textContent="Your recent notes and files will show up here.";
+  host.appendChild(empty);return;
+ }
+ recent.forEach(entry=>{
+  const button=document.createElement("button");button.type="button";button.className="org-workspace-recent-item";
+  const icon=document.createElement("span");icon.className="org-workspace-recent-icon";icon.textContent=entry.icon;
+  const info=document.createElement("span");info.className="org-workspace-recent-info";
+  const title=document.createElement("strong");title.textContent=entry.title;
+  const detail=document.createElement("small");detail.textContent=entry.detail+(entry.updated?" · "+new Date(entry.updated).toLocaleDateString([],{month:"short",day:"numeric"}):"");
+  const arrow=document.createElement("span");arrow.className="org-workspace-recent-arrow";arrow.textContent="→";
+  info.append(title,detail);button.append(icon,info,arrow);
+  button.addEventListener("click",()=>{
+   if(entry.kind==="note"){
+    openApp("notes");activeNoteId=entry.id;renderNotes();
+    const note=notes.find(item=>item.id===entry.id);
+    if(note){$("note-title").value=note.title||"";$("note-text").value=note.text||"";$("note-status").textContent="Saved locally";}
+   }else{openApp("files");fileOpenItem(entry.id);}
+  });
+  host.appendChild(button);
+ });
+}
 function saveActiveNote(){if(!activeNoteId)return;const notes=getNotes(),n=notes.find(x=>x.id===activeNoteId);if(!n)return;n.title=$("note-title").value;n.text=$("note-text").value;n.updated=Date.now();saveNotes(notes);$("note-status").textContent="Saved locally";}
 function scheduleNoteSave(){$("note-status").textContent="Saving…";clearTimeout(noteTimer);noteTimer=setTimeout(()=>{saveActiveNote();},300)}
 function newNote(){const notes=getNotes(),n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:"",text:"",updated:Date.now()};notes.unshift(n);saveNotes(notes);activeNoteId=n.id;renderNotes();$("note-title").value="";$("note-text").value="";$("note-status").textContent="New note";$("note-title").focus();}
@@ -2887,8 +2935,6 @@ body.fullscreen-window.taskbar-revealed #taskbar{transform:none!important;pointe
   }
   updateWorkspaceTime();
   setInterval(updateWorkspaceTime,30000);
-  if(typeof window.closeApp==='function')window.closeApp('welcome');
-  if(typeof window.openApp==='function')window.openApp('workspace');
 })();
 </script>
 <style id="org-wallpaper-window-taskbar-fix">
@@ -2904,18 +2950,44 @@ body.fullscreen-window.taskbar-revealed #taskbar{transform:none!important;pointe
 }
 #win-workspace{min-width:min(500px,calc(100vw - 20px))!important}
 #win-workspace .window-body{display:flex!important;flex-direction:column!important}
+.org-workspace{gap:22px!important}
 .org-workspace-head{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:20px!important;margin-bottom:26px!important}
 .org-workspace-kicker{display:block!important;font-size:10px!important;letter-spacing:.18em!important;color:#9eabc0!important;margin-bottom:9px!important}
 .org-workspace h1{font-size:clamp(36px,5vw,56px)!important;line-height:1!important;letter-spacing:-.055em!important;font-weight:650!important;margin:0!important}
+.org-workspace-subtitle{margin:10px 0 0!important;color:#aab7ca!important;font-size:13px!important}
 .org-workspace-date{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:5px!important;white-space:nowrap!important;padding:12px 14px!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:12px!important;background:rgba(255,255,255,.045)!important;color:#f5f7fb!important}
 .org-workspace-date strong{font-size:22px!important;font-weight:600!important;line-height:1!important}
 .org-workspace-date span{font-size:10px!important;color:#aab7ca!important}
-.org-workspace-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
-.org-focus-card{min-height:180px!important;padding:20px!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;border-color:rgba(255,255,255,.11)!important}
-.org-focus-card:after{width:128px!important;height:128px!important;right:-44px!important;top:-44px!important}
-.org-focus-card-label{font-size:9px!important;letter-spacing:.15em!important;color:#aab8cd!important}
-.org-focus-card strong{font-size:17px!important;color:#f5f7fb!important}
-.org-focus-card-action{font-size:11px!important;color:#bdc9da!important}
+.org-workspace-stats{display:flex!important;align-items:stretch!important;gap:10px!important}
+.org-workspace-stats>div,.org-workspace-stats>button{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;padding:12px 15px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:11px!important;background:rgba(255,255,255,.035)!important;color:#b8c5d8!important}
+.org-workspace-stats strong{font-size:17px!important;color:#f5f7fb!important}
+.org-workspace-stats span{font-size:11px!important}
+.org-workspace-stats>button{cursor:pointer!important;font:inherit!important}
+.org-workspace-stats>button:hover{background:rgba(255,255,255,.08)!important}
+.org-workspace-layout{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr)!important;gap:26px!important;min-height:0!important}
+.org-workspace-section-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-bottom:12px!important}
+.org-workspace-section-heading .org-workspace-kicker{margin-bottom:5px!important}
+.org-workspace-section-heading h2{margin:0!important;font-size:17px!important;letter-spacing:-.02em!important;color:#f3f6fb!important}
+.org-workspace-actions{display:grid!important;gap:9px!important}
+.org-workspace-action{display:flex!important;align-items:center!important;gap:13px!important;width:100%!important;min-height:70px!important;padding:12px 14px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:12px!important;background:rgba(255,255,255,.035)!important;color:#f4f6fb!important;text-align:left!important;cursor:pointer!important}
+.org-workspace-action:hover{transform:translateY(-1px)!important;border-color:rgba(140,179,255,.30)!important;background:rgba(255,255,255,.07)!important}
+.org-workspace-action-primary{background:linear-gradient(110deg,rgba(96,165,250,.16),rgba(255,255,255,.035))!important}
+.org-workspace-action-icon{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;border-radius:10px!important;background:rgba(255,255,255,.08)!important;color:#b9d4ff!important;font-size:19px!important}
+.org-workspace-action>span:nth-child(2){display:grid!important;gap:4px!important;min-width:0!important}
+.org-workspace-action strong{font-size:12px!important;color:#f4f6fb!important}
+.org-workspace-action small{font-size:10px!important;color:#aab7ca!important}
+.org-workspace-action>b{margin-left:auto!important;color:#b9c9e2!important}
+.org-workspace-recent{min-width:0!important;padding-left:22px!important;border-left:1px solid rgba(255,255,255,.08)!important}
+.org-workspace-text-button{border:0!important;background:transparent!important;color:#a9c8ff!important;font:inherit!important;font-size:10px!important;white-space:nowrap!important;cursor:pointer!important}
+.org-workspace-recent-list{display:grid!important;gap:3px!important}
+.org-workspace-recent-item{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;padding:9px 7px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#edf2fa!important;text-align:left!important;cursor:pointer!important}
+.org-workspace-recent-item:hover{background:rgba(255,255,255,.06)!important}
+.org-workspace-recent-icon{display:grid!important;place-items:center!important;flex:0 0 32px!important;width:32px!important;height:32px!important;border-radius:9px!important;background:rgba(255,255,255,.06)!important;font-size:16px!important}
+.org-workspace-recent-info{display:grid!important;gap:4px!important;min-width:0!important}
+.org-workspace-recent-info strong{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:11px!important;color:#edf2fa!important}
+.org-workspace-recent-info small,.org-workspace-empty{font-size:10px!important;color:#9eabc0!important}
+.org-workspace-recent-arrow{margin-left:auto!important;color:#8da0ba!important}
+.org-workspace-empty{padding:10px 2px!important}
 #taskbar{
   display:grid!important;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)!important;
   align-items:center!important;justify-content:initial!important;gap:12px!important;padding-inline:20px!important
@@ -2945,14 +3017,16 @@ body.fullscreen-window.taskbar-revealed #taskbar{transform:none!important;pointe
   #taskbar .tray{gap:4px!important;min-width:0!important}
   .taskbar-clock-wrap{min-width:66px!important;padding-left:6px!important}
   .org-workspace{padding:24px!important}
-  .org-workspace-grid{grid-template-columns:1fr!important}
-  .org-focus-card{min-height:104px!important}
-  .org-focus-card:not(:first-child){display:none!important}
+  .org-workspace-layout{grid-template-columns:1fr!important;gap:20px!important}
+  .org-workspace-recent{padding-left:0!important;border-left:0!important}
 }
 @media(max-width:480px){
   #win-workspace{left:8px!important;top:8px!important;width:calc(100vw - 16px)!important;height:calc(100dvh - 78px)!important;min-width:0!important}
   .org-workspace-head{align-items:flex-start!important;flex-direction:column!important;gap:14px!important;margin-bottom:20px!important}
   .org-workspace-date{align-items:flex-start!important}
+  .org-workspace-stats{gap:6px!important}
+  .org-workspace-stats>div,.org-workspace-stats>button{gap:6px!important;padding:10px!important}
+  .org-workspace-stats span{font-size:9px!important}
   #taskbar{grid-template-columns:42px minmax(0,1fr) max-content!important}
   .taskbar-start-group{display:contents!important}
   #taskbar #start-button{grid-column:1!important}
