@@ -847,6 +847,10 @@ body{background:#09101d}
 </div>
 
 <div id="taskbar">
+  <div class="tablet-navigation" aria-label="Tablet navigation">
+    <button type="button" class="tablet-navigation-button tablet-home-button" onclick="tabletGoHome()" aria-label="Go to home" title="Home"><span aria-hidden="true">⌂</span></button>
+    <button type="button" class="tablet-navigation-button tablet-overview-button" onclick="toggleTabletOverview()" aria-label="Show open apps" title="Open apps"><span aria-hidden="true">▣</span></button>
+  </div>
   <div class="taskbar-start-group">
     <button class="task-button" id="start-button" title="Start" aria-label="Start menu">
       <span class="start-logo" aria-hidden="true">
@@ -867,6 +871,10 @@ body{background:#09101d}
     <div class="taskbar-clock-wrap"><div id="clock"></div></div>
   </div>
 </div>
+<section id="tablet-overview" class="tablet-overview" aria-label="Open apps" aria-hidden="true">
+  <div class="tablet-overview-heading"><div><span class="settings-eyebrow">MULTITASKING</span><h2>Open apps</h2></div><button type="button" onclick="toggleTabletOverview()" aria-label="Close open apps">×</button></div>
+  <div id="tablet-overview-grid" class="tablet-overview-grid"></div>
+</section>
 <div id="taskbar-edge" aria-label="Show taskbar" role="button" tabindex="0"></div>
 
 <div id="start-menu" class="panel">
@@ -1064,7 +1072,7 @@ Type "help" to see available commands.
 <div class="settings-card settings-option-row"><div><strong>Airplane mode</strong><small>Turn off simulated wireless connections.</small></div><label class="settings-switch"><input type="checkbox" id="setting-airplane" onchange="saveFeatureToggle('airplane',this.checked)"><span></span></label></div>
 <div class="settings-card"><strong>Connection status</strong><small id="network-status">Checking local desktop status…</small></div></div>
 <div id="settings-pane-devices" class="settings-pane"><div class="settings-page-head"><div class="settings-eyebrow">HARDWARE</div><h2>Bluetooth & devices</h2><p>Device preferences for this browser-based desktop.</p></div>
-<div class="settings-card settings-mode-card"><div class="settings-mode-copy"><strong>Device mode</strong><small>Choose a touch-first tablet layout or the classic resizable desktop.</small></div><div class="settings-mode-picker" role="group" aria-label="Device mode"><button type="button" class="settings-mode-choice" data-device-mode-choice="computer" aria-pressed="true" onclick="setDeviceMode('computer')"><span>▣</span><strong>Computer</strong><small>Floating windows</small></button><button type="button" class="settings-mode-choice" data-device-mode-choice="tablet" aria-pressed="false" onclick="setDeviceMode('tablet')"><span>▤</span><strong>Tablet</strong><small>Touch-first, full-screen apps</small></button></div><small class="settings-help">Tablet mode changes the ORG-OS layout only; it does not change your device settings.</small></div>
+<div class="settings-card settings-mode-card"><div class="settings-mode-copy"><strong>Device mode</strong><small>Choose a touch-first tablet layout or the classic resizable desktop.</small></div><div class="settings-mode-picker" role="group" aria-label="Device mode"><button type="button" class="settings-mode-choice" data-device-mode-choice="computer" aria-pressed="true" onclick="setDeviceMode('computer')"><span>▣</span><strong>Computer</strong><small>Floating windows</small></button><button type="button" class="settings-mode-choice" data-device-mode-choice="tablet" aria-pressed="false" onclick="setDeviceMode('tablet')"><span>▤</span><strong>Tablet</strong><small>App dock, gestures, and multitasking</small></button></div><small class="settings-help">In Tablet mode, swipe up from the bottom for Home or down from the top for Control Center.</small></div>
 <div class="settings-card settings-option-row"><div><strong>Bluetooth</strong><small>Toggle the simulated Bluetooth status.</small></div><label class="settings-switch"><input type="checkbox" id="setting-bluetooth" onchange="saveFeatureToggle('bluetooth',this.checked)"><span></span></label></div>
 <div class="settings-card settings-option-row"><div><strong>Touch-friendly controls</strong><small>Increase clickable control spacing.</small></div><label class="settings-switch"><input type="checkbox" id="setting-touch" onchange="saveFeatureToggle('touch',this.checked)"><span></span></label></div>
 <div class="settings-card"><strong>Connected devices</strong><small>This browser app does not directly manage physical Bluetooth devices.</small></div></div>
@@ -1203,7 +1211,7 @@ window.addEventListener("load",()=>setTimeout(hideSplash,1650));
 
 function getTopVisibleApp(){let topName="",topZ=-Infinity;document.querySelectorAll(".window").forEach(win=>{if(win.classList.contains("hidden"))return;const z=Number.parseInt(win.style.zIndex||"0",10)||0;if(z>=topZ){topZ=z;topName=win.id.replace(/^win-/,"");}});return topName;}
 function syncTaskbar(activeName){renderTaskbarPins();const visibleTop=getTopVisibleApp();if(!activeName||!$("win-"+activeName)||$("win-"+activeName).classList.contains("hidden"))activeName=visibleTop;else if(visibleTop&&Number.parseInt($("win-"+activeName).style.zIndex||"0",10)<Number.parseInt($("win-"+visibleTop).style.zIndex||"0",10))activeName=visibleTop;document.querySelectorAll(".task-button[data-app]").forEach(item=>{const name=item.dataset.app,win=$("win-"+name),visible=!!win&&!win.classList.contains("hidden"),running=!!win&&(visible||win.dataset.launched==="true"),pinned=getTaskbarPinnedKeys().includes(name);item.classList.toggle("running",running);item.classList.toggle("active",visible&&name===activeName);item.classList.toggle("taskbar-pinned",pinned);item.setAttribute("aria-label",(APP_NAMES[name]?.title||name)+(running?", running":""));item.title=(APP_NAMES[name]?.title||name)+(running?" — running":pinned?" — pinned":"");if(!pinned&&!running)item.remove();});} function focusApp(name){const win=$("win-"+name);if(!win||win.classList.contains("hidden"))return;win.style.zIndex=++zIndex;syncTaskbar(name);}
-function openApp(name){if(name==="welcome"&&safeGet("desktop.welcomeRemoved",false)){toast("Welcome has been removed. Restore it in Settings → Apps.");return;}let win=$("win-"+name);if(name==="files")renderFilesApp();if(name==="workspace")renderWorkspace();if(name==="widgets"){renderWidgets();renderOrgWidgetGallery();if(!window.__orgWidgetLibraryRequested){window.__orgWidgetLibraryRequested=true;loadOrgWidgetLibrary();}}if(!win){const installed=getInstalledApps().find(app=>app.appKey===name||app.key===name);if(installed){openInstalledApp(installed.key);return;}return;}if(name==="orgstore")renderOrgStore();makeTaskButton(name);win.dataset.launched="true";$("start-menu").classList.remove("open");$("notifications").classList.remove("open");win.classList.remove("hidden");if(name==="orgstore"&&win.dataset.storePositioned!=="true"){win.style.left=Math.max(8,(innerWidth-win.offsetWidth)/2)+"px";win.style.top=Math.max(8,(innerHeight-win.offsetHeight)/2)+"px";win.dataset.storePositioned="true";}win.style.zIndex=++zIndex;syncTaskbar(name);}
+function openApp(name){if(name==="welcome"&&safeGet("desktop.welcomeRemoved",false)){toast("Welcome has been removed. Restore it in Settings → Apps.");return;}let win=$("win-"+name);if(name==="files")renderFilesApp();if(name==="workspace")renderWorkspace();if(name==="widgets"){renderWidgets();renderOrgWidgetGallery();if(!window.__orgWidgetLibraryRequested){window.__orgWidgetLibraryRequested=true;loadOrgWidgetLibrary();}}if(!win){const installed=getInstalledApps().find(app=>app.appKey===name||app.key===name);if(installed){openInstalledApp(installed.key);return;}return;}if(name==="orgstore")renderOrgStore();makeTaskButton(name);win.dataset.launched="true";$("start-menu").classList.remove("open");$("notifications").classList.remove("open");$("tablet-overview").classList.remove("open");$("tablet-overview").setAttribute("aria-hidden","true");win.classList.remove("hidden");if(name==="orgstore"&&win.dataset.storePositioned!=="true"){win.style.left=Math.max(8,(innerWidth-win.offsetWidth)/2)+"px";win.style.top=Math.max(8,(innerHeight-win.offsetHeight)/2)+"px";win.dataset.storePositioned="true";}win.style.zIndex=++zIndex;syncTaskbar(name);}
 function closeApp(name){const win=$("win-"+name);if(win){win.classList.add("hidden");win.dataset.launched="false";}syncFullscreenTaskbar();syncTaskbar("");}
 function minimizeApp(name){const win=$("win-"+name);if(!win)return;win.classList.add("hidden");win.dataset.lastAction="minimized";syncFullscreenTaskbar();syncTaskbar("");}
 function syncFullscreenTaskbar(){const active=[...document.querySelectorAll(".window")].some(w=>w.classList.contains("maximized")&&!w.classList.contains("hidden")&&getComputedStyle(w).display!=="none");document.body.classList.toggle("fullscreen-window",active);if(!active)document.body.classList.remove("taskbar-revealed");}
@@ -1211,9 +1219,68 @@ function installFullscreenTaskbarSync(){syncFullscreenTaskbar();document.querySe
 function restoreApp(name){const w=$("win-"+name);if(!w)return;if(w.classList.contains("maximized")){w.classList.remove("maximized");const prev=JSON.parse(w.dataset.oldStyle||"{}");w.style.left=prev.left||"";w.style.top=prev.top||"";w.style.width=prev.width||"";w.style.height=prev.height||"";}syncFullscreenTaskbar();focusApp(name);}
 function maximizeApp(name){const w=$("win-"+name);if(!w)return;const wasMaximized=w.classList.contains("maximized");if(!wasMaximized){w.dataset.oldStyle=JSON.stringify({left:w.style.left,top:w.style.top,width:w.style.width,height:w.style.height});w.classList.add("maximized");w.style.left="0";w.style.top="0";w.style.width="100%";w.style.height="100%";w.dataset.lastAction="maximized";}else{w.classList.remove("maximized");let prev={};try{prev=JSON.parse(w.dataset.oldStyle||"{}")}catch(_){}w.style.left=prev.left||"";w.style.top=prev.top||"";w.style.width=prev.width||"";w.style.height=prev.height||"";w.dataset.lastAction="restored";}w.querySelectorAll(".window-controls .maximize").forEach(b=>{b.textContent=wasMaximized?"□":"❐";b.setAttribute("aria-label",wasMaximized?"Maximize window":"Restore window");b.title=b.getAttribute("aria-label")});syncFullscreenTaskbar();focusApp(w.id.replace("win-",""));}
 function updateStartClock(){const now=new Date();const d=$("start-date"),t=$("start-time");if(d)d.textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});if(t)t.textContent=formatDesktopTime(now);if($("win-widgets")&&!$("win-widgets").classList.contains("hidden"))renderWidgets();}
-function closeAllWindows(){document.querySelectorAll(".window").forEach(win=>{win.classList.add("hidden");win.dataset.launched="false";});syncTaskbar("");$("start-menu").classList.remove("open");toast("All windows closed.");}
+function closeAllWindows(){document.querySelectorAll(".window").forEach(win=>{win.classList.add("hidden");win.dataset.launched="false";});syncTaskbar("");$("start-menu").classList.remove("open");$("tablet-overview").classList.remove("open");$("tablet-overview").setAttribute("aria-hidden","true");toast("All windows closed.");}
+function tabletGoHome(){if(document.documentElement.dataset.deviceMode!=="tablet")return;document.querySelectorAll(".window:not(.hidden)").forEach(win=>minimizeApp(win.id.replace(/^win-/,"")));$("start-menu").classList.remove("open");$("notifications").classList.remove("open");$("tablet-overview").classList.remove("open");$("tablet-overview").setAttribute("aria-hidden","true");}
+function renderTabletOverview(){
+ const host=$("tablet-overview-grid");if(!host)return;
+ host.replaceChildren();
+ const apps=[...document.querySelectorAll(".window")].filter(win=>win.dataset.launched==="true"||!win.classList.contains("hidden"));
+ if(!apps.length){const empty=document.createElement("p");empty.className="tablet-overview-empty";empty.textContent="No open apps yet. Open an app from Home or the dock.";host.appendChild(empty);return;}
+ apps.forEach(win=>{
+  const key=win.id.replace(/^win-/,""),meta=APP_NAMES[key];if(!meta)return;
+  const card=document.createElement("article");card.className="tablet-overview-card";
+  const open=document.createElement("button");open.type="button";open.className="tablet-overview-open";
+  const preview=document.createElement("span");preview.className="tablet-overview-preview";
+  const icon=document.createElement("span");icon.className="tablet-overview-icon";icon.textContent=meta.icon||"📦";
+  const title=document.createElement("strong");title.textContent=meta.title||key;
+  const state=document.createElement("small");state.textContent=win.classList.contains("hidden")?"In background":"Open";
+  preview.append(icon);open.append(preview,title,state);
+  open.onclick=()=>{if(win.classList.contains("hidden"))openApp(key);else focusApp(key);$("tablet-overview").classList.remove("open");$("tablet-overview").setAttribute("aria-hidden","true");};
+  const close=document.createElement("button");close.type="button";close.className="tablet-overview-close";close.textContent="×";close.setAttribute("aria-label","Close "+(meta.title||key));close.onclick=()=>{closeApp(key);renderTabletOverview();};
+  card.append(open,close);host.appendChild(card);
+ });
+}
+function toggleTabletOverview(){
+ if(document.documentElement.dataset.deviceMode!=="tablet")return;
+ const panel=$("tablet-overview"),opening=!panel.classList.contains("open");
+ $("start-menu").classList.remove("open");$("notifications").classList.remove("open");
+ panel.classList.toggle("open",opening);panel.setAttribute("aria-hidden",String(!opening));
+ if(opening)renderTabletOverview();
+}
+function handleTabletGesture(startX,startY,endX,endY){
+ if(document.documentElement.dataset.deviceMode!=="tablet")return false;
+ const dx=endX-startX,dy=endY-startY;if(Math.abs(dx)>55)return false;
+ if(startY>=innerHeight-100&&dy<-85)tabletGoHome();
+ else if(startY<=24&&dy>95)toggleNotifications();
+ else return false;
+ window.__orgTabletGestureConsumed=true;
+ setTimeout(()=>{window.__orgTabletGestureConsumed=false;},500);
+ return true;
+}
+let tabletGestureStart=null,tabletTouchStart=null;
+document.addEventListener("pointerdown",event=>{
+ if(event.pointerType==="touch"||document.documentElement.dataset.deviceMode!=="tablet"||!event.isPrimary||event.button!==0)return;
+ tabletGestureStart={id:event.pointerId,x:event.clientX,y:event.clientY};
+},{passive:true});
+document.addEventListener("pointerup",event=>{
+ const start=tabletGestureStart;tabletGestureStart=null;
+ if(start&&start.id===event.pointerId&&handleTabletGesture(start.x,start.y,event.clientX,event.clientY))event.preventDefault();
+});
+document.addEventListener("touchstart",event=>{
+ if(document.documentElement.dataset.deviceMode!=="tablet"||!event.changedTouches.length)return;
+ const touch=event.changedTouches[0];tabletTouchStart={id:touch.identifier,x:touch.clientX,y:touch.clientY};
+},{passive:true});
+document.addEventListener("touchend",event=>{
+ const start=tabletTouchStart;tabletTouchStart=null;if(!start)return;
+ const touch=[...event.changedTouches].find(item=>item.identifier===start.id);
+ if(touch)handleTabletGesture(start.x,start.y,touch.clientX,touch.clientY);
+},{passive:true});
+document.addEventListener("click",event=>{
+ if(!window.__orgTabletGestureConsumed)return;
+ window.__orgTabletGestureConsumed=false;event.preventDefault();event.stopImmediatePropagation();
+},true);
 function toggleStart(){$("notifications").classList.remove("open");$("start-menu").classList.toggle("open");if($("start-menu").classList.contains("open")){$("start-search").value="";renderPinned();updateStartClock();ensureOrgWidgetLibraryLoaded();$("start-search").focus();}}
-function toggleNotifications(){ $("start-menu").classList.remove("open"); $("notifications").classList.toggle("open"); }
+function toggleNotifications(){ $("start-menu").classList.remove("open");$("tablet-overview").classList.remove("open");$("tablet-overview").setAttribute("aria-hidden","true");$("notifications").classList.toggle("open"); }
 $("start-button").onclick=toggleStart;$("notify-button").onclick=toggleNotifications;
 function getTaskbarPinnedKeys(){const defaults=["notes","files","terminal","settings","orgstore"];const saved=safeGet("desktop.taskbarPinnedApps",defaults);return (Array.isArray(saved)?saved:defaults).filter((key,index,all)=>APP_NAMES[key]&&all.indexOf(key)===index&&!(key==="welcome"&&safeGet("desktop.welcomeRemoved",false)));} function toggleTaskbarPin(key){if(!APP_NAMES[key])return;const pins=getTaskbarPinnedKeys(),next=pins.includes(key)?pins.filter(item=>item!==key):pins.concat(key);safeSet("desktop.taskbarPinnedApps",next);renderTaskbarPins();syncTaskbar("");toast(next.includes(key)?"Pinned "+APP_NAMES[key].title+" to the taskbar.":"Unpinned "+APP_NAMES[key].title+".");} function makeTaskButton(name){if(!APP_NAMES[name])return null;let b=document.querySelector('.task-button[data-app="'+name+'"]');if(b)return b;b=document.createElement("button");b.className="task-button";b.dataset.app=name;b.title=APP_NAMES[name].title;b.innerHTML='<span class="task-app-icon">'+APP_NAMES[name].icon+'</span><span class="task-running-indicator"></span>';b.setAttribute("aria-label",APP_NAMES[name].title);b.onclick=()=>{const win=$("win-"+name);if(!win){openApp(name);return;}if(!win.classList.contains("hidden")&&getTopVisibleApp()===name){minimizeApp(name);}else if(!win&&!APP_NAMES[name])return;else if(!win.classList.contains("hidden")){focusApp(name);}else openApp(name);};$("task-apps").appendChild(b);return b;} function renderTaskbarPins(){const host=$("task-apps");if(!host)return;registerInstalledApps();getTaskbarPinnedKeys().forEach(makeTaskButton);document.querySelectorAll("#task-apps .task-button[data-app]").forEach(item=>{const name=item.dataset.app,win=$("win-"+name),running=!!win&&(!win.classList.contains("hidden")||win.dataset.launched==="true");if(!getTaskbarPinnedKeys().includes(name)&&!running)item.remove();});} registerInstalledApps();renderTaskbarPins(); function getInstalledApps(){const items=safeGet("desktop.installedApps",[]);return Array.isArray(items)?items:[];} const ORG_CORE_APPS=[{key:"calendar",name:"Calendar",icon:"📅",category:"productivity"},{key:"paint",name:"ORG Paint",icon:"🎨",category:"creative"},{key:"music",name:"ORG Music",icon:"🎵",category:"media"},{key:"photos",name:"ORG Photos",icon:"🖼️",category:"media"},{key:"weather",name:"Weather",icon:"🌤️",category:"utilities"},{key:"monitor",name:"System Monitor",icon:"📊",category:"system"}]; function ensureCoreAppsInstalled(){const installed=getInstalledApps();let changed=false;ORG_CORE_APPS.forEach(app=>{let record=installed.find(item=>item.key===app.key);if(!record){record={...app,url:"https://raw.githubusercontent.com/avinstudios/ORG-OS/main/apps/"+app.key+"/index.html",description:"Included with ORG-OS."};installed.push(record);changed=true;}if(record.systemCore!==true||record.appKey!==app.key||record.name!==app.name||record.icon!==app.icon||record.url!=="https://raw.githubusercontent.com/avinstudios/ORG-OS/main/apps/"+app.key+"/index.html"){record.systemCore=true;record.appKey=app.key;record.name=app.name;record.icon=app.icon;record.category=app.category;record.url="https://raw.githubusercontent.com/avinstudios/ORG-OS/main/apps/"+app.key+"/index.html";record.description="Included with ORG-OS.";changed=true;}});if(changed)safeSet("desktop.installedApps",installed);} function registerInstalledApps(){getInstalledApps().forEach(app=>{if(!app||!app.key||!app.name)return;app.appKey=app.appKey||("installed-"+app.key);APP_NAMES[app.appKey]={title:app.name,icon:app.icon||"📦"};});} function getStartEntries(){registerInstalledApps();return Object.entries(APP_NAMES).filter(([key])=>key!=="welcome"||!safeGet("desktop.welcomeRemoved",false));} function getPinnedKeys(){const saved=safeGet("desktop.pinnedApps",["notes","terminal","orgstore"]);return [...new Set((Array.isArray(saved)?saved:[]).filter(key=>typeof key==="string"&&APP_NAMES[key]))].slice(0,3);}
 function togglePinnedApp(key){if(!APP_NAMES[key])return;const pins=getPinnedKeys();const next=pins.includes(key)?pins.filter(item=>item!==key):(pins.length<3?[...pins,key]:pins);if(!pins.includes(key)&&pins.length>=3){toast("You can pin up to 3 apps.");return;}if(!safeSet("desktop.pinnedApps",next))return;renderPinned($("start-search")?.value||"");toast(next.includes(key)?"App pinned.":"App unpinned.");}
@@ -2257,7 +2324,7 @@ function readLayout(){try{return JSON.parse(localStorage.getItem(layoutKey)||'{}
 function saveLayout(){const data={icons:{},widgets:{}};document.querySelectorAll('#desktop-icons .desktop-icon').forEach((el,i)=>{const key=el.dataset.open||el.dataset.app||el.textContent.trim();data.icons[key]={left:el.style.left||'',top:el.style.top||'',order:i};});document.querySelectorAll('#desktop-widgets .desktop-widget').forEach((el,i)=>{const key=el.dataset.widgetId||el.id||String(i);data.widgets[key]={left:el.style.left||'',top:el.style.top||'',width:el.style.width||'',height:el.style.height||'',order:i};});try{localStorage.setItem(layoutKey,JSON.stringify(data));}catch(e){}}
 function restoreLayout(){const data=readLayout();document.querySelectorAll('#desktop-icons .desktop-icon').forEach((el,i)=>{const key=el.dataset.open||el.dataset.app||el.textContent.trim(),v=data.icons&&data.icons[key];if(v){if(v.left)el.style.left=v.left;if(v.top)el.style.top=v.top;}});document.querySelectorAll('#desktop-widgets .desktop-widget').forEach((el,i)=>{const key=el.dataset.widgetId||el.id||String(i),v=data.widgets&&data.widgets[key];if(v){['left','top','width','height'].forEach(k=>{if(v[k])el.style[k]=v[k]});}});}
 function bindLayout(){const desktop=$('desktop');if(!desktop)return;restoreLayout();let timer;new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>{restoreLayout();saveLayout()},180)}).observe(desktop,{subtree:true,childList:true});desktop.addEventListener('pointerup',()=>setTimeout(saveLayout,80));desktop.addEventListener('mouseup',()=>setTimeout(saveLayout,80));window.addEventListener('beforeunload',saveLayout);}
-function repairStart(){const menu=$('start-menu'),button=$('start-button');if(!menu||!button)return;button.setAttribute('aria-haspopup','true');button.setAttribute('aria-expanded','false');const old=window.toggleStart;window.toggleStart=function(){const opening=!menu.classList.contains('open');menu.classList.toggle('open',opening);button.setAttribute('aria-expanded',String(opening));$('notifications')?.classList.remove('open');if(opening){if(typeof renderPinned==='function')renderPinned();if(typeof updateStartClock==='function')updateStartClock();if(typeof renderStartWidgets==='function')renderStartWidgets();if(typeof ensureOrgWidgetLibraryLoaded==='function')ensureOrgWidgetLibraryLoaded();setTimeout(()=>{if(typeof renderStartWidgets==='function')renderStartWidgets();$('start-search')?.focus()},180)}};button.onclick=window.toggleStart;document.addEventListener('pointerdown',e=>{if(menu.classList.contains('open')&&!menu.contains(e.target)&&!button.contains(e.target)){menu.classList.remove('open');button.setAttribute('aria-expanded','false')}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){menu.classList.remove('open');button.setAttribute('aria-expanded','false');button.focus()}});menu.querySelectorAll('button').forEach(b=>{if(b.getAttribute('onclick')==='toggleStart()')b.addEventListener('click',()=>{menu.classList.remove('open');button.setAttribute('aria-expanded','false')})});}
+function repairStart(){const menu=$('start-menu'),button=$('start-button');if(!menu||!button)return;button.setAttribute('aria-haspopup','true');button.setAttribute('aria-expanded','false');const old=window.toggleStart;window.toggleStart=function(){const opening=!menu.classList.contains('open');menu.classList.toggle('open',opening);button.setAttribute('aria-expanded',String(opening));$('notifications')?.classList.remove('open');$('tablet-overview')?.classList.remove('open');$('tablet-overview')?.setAttribute('aria-hidden','true');if(opening){if(typeof renderPinned==='function')renderPinned();if(typeof updateStartClock==='function')updateStartClock();if(typeof renderStartWidgets==='function')renderStartWidgets();if(typeof ensureOrgWidgetLibraryLoaded==='function')ensureOrgWidgetLibraryLoaded();setTimeout(()=>{if(typeof renderStartWidgets==='function')renderStartWidgets();$('start-search')?.focus()},180)}};button.onclick=window.toggleStart;document.addEventListener('pointerdown',e=>{if(menu.classList.contains('open')&&!menu.contains(e.target)&&!button.contains(e.target)){menu.classList.remove('open');button.setAttribute('aria-expanded','false')}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){menu.classList.remove('open');button.setAttribute('aria-expanded','false');button.focus()}});menu.querySelectorAll('button').forEach(b=>{if(b.getAttribute('onclick')==='toggleStart()')b.addEventListener('click',()=>{menu.classList.remove('open');button.setAttribute('aria-expanded','false')})});}
 function fixSettings(){document.querySelectorAll('[data-settings-tab]').forEach(btn=>{btn.addEventListener('click',()=>{const key=btn.dataset.settingsTab;if(typeof selectSettingsTab==='function')selectSettingsTab(key==='appearance'?'personalize':key);});});const quick=document.querySelectorAll('.settings-quick-card');quick.forEach(btn=>{if((btn.textContent||'').includes('Appearance'))btn.onclick=()=>typeof selectSettingsTab==='function'&&selectSettingsTab('personalize')});}
 function start(){repairStart();bindLayout();fixSettings();if(typeof syncTaskbar==='function')syncTaskbar('');}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
@@ -3083,6 +3150,53 @@ html[data-device-mode="tablet"] .desktop-icon{min-width:84px!important;min-heigh
   html[data-device-mode="tablet"] #taskbar{height:76px!important}
   html[data-device-mode="tablet"] .window:not(.hidden){inset:5px 5px 82px!important}
   html[data-device-mode="tablet"] #start-menu{left:8px!important;bottom:84px!important;width:calc(100vw - 16px)!important;height:calc(100dvh - 98px)!important}
+}
+</style>
+<style id="org-tablet-experience-style">
+.tablet-navigation{display:none;align-items:center;gap:6px;flex:0 0 auto}
+.tablet-navigation-button{display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.07);color:#eaf1fb;font-size:23px}
+.tablet-navigation-button:hover{background:rgba(255,255,255,.14)}
+.tablet-overview{display:none;position:fixed;z-index:8700;left:50%;bottom:100px;transform:translateX(-50%);width:min(980px,calc(100vw - 32px));max-height:calc(100dvh - 122px);overflow:auto;padding:20px;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:rgba(11,17,29,.94);box-shadow:0 24px 80px #0009;backdrop-filter:blur(32px);color:#eef3fb}
+.tablet-overview.open{display:block}
+.tablet-overview-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.tablet-overview-heading h2{margin:4px 0 0;font-size:22px}
+.tablet-overview-heading>button{width:42px;height:42px;border-radius:12px;background:#ffffff0b;font-size:24px}
+.tablet-overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.tablet-overview-card{position:relative;min-width:0;padding:7px;border:1px solid #ffffff18;border-radius:16px;background:#ffffff08}
+.tablet-overview-open{display:grid;width:100%;gap:8px;text-align:left;padding:0 34px 5px 0}
+.tablet-overview-preview{display:grid;place-items:center;min-height:110px;border:1px solid #ffffff12;border-radius:11px;background:linear-gradient(145deg,#28364d,#121a29)}
+.tablet-overview-icon{font-size:38px;filter:drop-shadow(0 6px 12px #0007)}
+.tablet-overview-open strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.tablet-overview-open small,.tablet-overview-empty{color:#aab8cc;font-size:11px}
+.tablet-overview-close{position:absolute;top:11px;right:11px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#090f1ccc;font-size:20px}
+.tablet-overview-close:hover{background:#c43f4b}
+.tablet-overview-card:hover{border-color:#9bbaff55;background:#ffffff10}
+html[data-device-mode="tablet"] #taskbar{
+ left:50%!important;right:auto!important;bottom:10px!important;width:min(980px,calc(100vw - 32px))!important;
+ height:76px!important;justify-content:stretch!important;gap:12px!important;
+ padding:8px 13px!important;border:1px solid #ffffff22!important;border-radius:23px!important;
+ background:rgba(9,15,27,.88)!important;box-shadow:0 16px 48px #0008!important
+}
+html[data-device-mode="tablet"] body:not(.fullscreen-window) #taskbar,
+html[data-device-mode="tablet"] body.fullscreen-window #taskbar{transform:translateX(-50%)!important}
+html[data-device-mode="tablet"] .tablet-navigation{display:flex}
+html[data-device-mode="tablet"] .tablet-navigation-button{width:48px;height:48px;flex:0 0 48px}
+html[data-device-mode="tablet"] .taskbar-start-group{display:none!important}
+html[data-device-mode="tablet"] #taskbar #task-apps{display:flex!important;justify-content:center!important;flex:1 1 auto!important;max-width:none!important;width:auto!important;overflow-x:auto!important}
+html[data-device-mode="tablet"] #taskbar .tray{position:static!important;flex:0 0 auto!important;gap:4px!important;margin-left:auto!important;padding:0!important;border:0!important}
+html[data-device-mode="tablet"] #taskbar .taskbar-language,html[data-device-mode="tablet"] #taskbar .taskbar-network{display:none!important}
+html[data-device-mode="tablet"] #taskbar .taskbar-clock-wrap{min-width:78px!important;padding-left:8px!important}
+html[data-device-mode="tablet"] #start-menu{left:50%!important;transform:translateX(-50%)!important}
+html[data-device-mode="tablet"] .tablet-overview{bottom:100px}
+@media(max-width:600px){
+ html[data-device-mode="tablet"] #taskbar{width:calc(100vw - 16px)!important;gap:6px!important;padding:7px!important}
+ html[data-device-mode="tablet"] .tablet-navigation{gap:3px}
+ html[data-device-mode="tablet"] .tablet-navigation-button{width:42px;height:46px;flex-basis:42px}
+ html[data-device-mode="tablet"] #taskbar #task-apps .task-button{flex-basis:42px!important;width:42px!important;min-width:42px!important;height:46px!important}
+ html[data-device-mode="tablet"] #taskbar .taskbar-clock-wrap{display:none!important}
+ html[data-device-mode="tablet"] .tablet-overview{bottom:94px;width:calc(100vw - 20px);padding:14px}
+ .tablet-overview-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px}
+ .tablet-overview-preview{min-height:88px}
 }
 </style>
 </html>
