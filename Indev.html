@@ -1253,9 +1253,12 @@ function toggleTabletOverview(){
 }
 function handleTabletGesture(startX,startY,endX,endY){
  if(document.documentElement.dataset.deviceMode!=="tablet")return false;
- const dx=endX-startX,dy=endY-startY;if(Math.abs(dx)>55)return false;
- if(startY>=innerHeight-100&&dy<-85)tabletGoHome();
- else if(startY<=24&&dy>95)toggleNotifications();
+ const dx=endX-startX,dy=endY-startY;
+ if(startX<=28&&dx>95&&Math.abs(dy)<55){
+  if(!$("start-menu").classList.contains("open")&&typeof window.toggleStart==="function")window.toggleStart();
+ }
+ else if(Math.abs(dx)<=55&&startY>=innerHeight-100&&dy<-85)tabletGoHome();
+ else if(Math.abs(dx)<=55&&startY<=24&&dy>95)toggleNotifications();
  else return false;
  window.__orgTabletGestureConsumed=true;
  setTimeout(()=>{window.__orgTabletGestureConsumed=false;},500);
@@ -1274,6 +1277,11 @@ document.addEventListener("touchstart",event=>{
  if(document.documentElement.dataset.deviceMode!=="tablet"||!event.changedTouches.length)return;
  const touch=event.changedTouches[0];tabletTouchStart={id:touch.identifier,x:touch.clientX,y:touch.clientY};
 },{passive:true});
+document.addEventListener("touchmove",event=>{
+ const start=tabletTouchStart;if(document.documentElement.dataset.deviceMode!=="tablet"||!start)return;
+ const touch=[...event.changedTouches].find(item=>item.identifier===start.id);
+ if(touch&&start.x<=28&&touch.clientX-start.x>45&&Math.abs(touch.clientY-start.y)<55)event.preventDefault();
+},{passive:false});
 document.addEventListener("touchend",event=>{
  const start=tabletTouchStart;tabletTouchStart=null;if(!start)return;
  const touch=[...event.changedTouches].find(item=>item.identifier===start.id);
