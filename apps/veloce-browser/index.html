@@ -1,29 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Veloce Browser</title>
+  <title>Veloce Browser Simulation</title>
   <style>
-    :root {
-      /* Inherited fluid tokens or fallback to ORG OS default variables */
-      --accent-color: #5e35b1; 
-      --bg-primary: #121212;
-      --bg-secondary: #1e1e1e;
-      --bg-tertiary: #2a2a2a;
-      --text-main: #ffffff;
-      --text-muted: #aaaaaa;
-      --border-color: #333333;
+    :root[data-theme="dark"] {
+      --bg-primary: #121214;
+      --bg-secondary: #1e1e24;
+      --bg-tertiary: #2a2a32;
+      --bg-hover: #333340;
+      --tab-bar-bg: #0b0b0e;
+      --tab-bg: #16161c;
+      --tab-active-bg: #1e1e24;
+      --text-main: #f0f0f5;
+      --text-muted: #8e8e9a;
+      --border-color: #2d2d38;
+      --accent-color: #7c4dff;
+      --accent-hover: #651fff;
+      --shadow-color: rgba(0, 0, 0, 0.4);
+      --card-bg: #1a1a20;
+    }
+
+    :root[data-theme="light"] {
+      --bg-primary: #f5f5f8;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #e6e6ed;
+      --bg-hover: #dcdce5;
+      --tab-bar-bg: #e0e0e8;
+      --tab-bg: #ebebef;
+      --tab-active-bg: #ffffff;
+      --text-main: #1a1a24;
+      --text-muted: #666675;
+      --border-color: #d0d0dc;
+      --accent-color: #6200ea;
+      --accent-hover: #3700b3;
+      --shadow-color: rgba(0, 0, 0, 0.08);
+      --card-bg: #ffffff;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-primary);
       color: var(--text-main);
       height: 100vh;
@@ -33,41 +56,61 @@
       user-select: none;
     }
 
-    /* --- Chromium-style Tab Bar Area --- */
-    .tab-bar {
+    /* --- Chromium-Style Tab Bar --- */
+    .tab-bar-container {
       display: flex;
-      align-items: flex-end;
-      background-color: #0b0b0b;
+      align-items: center;
+      background-color: var(--tab-bar-bg);
       padding-top: 6px;
       padding-left: 8px;
+      padding-right: 8px;
       gap: 4px;
       border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tab-bar-container::-webkit-scrollbar { display: none; }
+
+    .tab-list {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      flex-grow: 1;
     }
 
     .browser-tab {
-      background-color: #161616;
+      background-color: var(--tab-bg);
       color: var(--text-muted);
-      padding: 6px 16px;
+      padding: 7px 12px;
       font-size: 12px;
-      border-radius: 6px 6px 0 0;
+      border-radius: 8px 8px 0 0;
       border: 1px solid var(--border-color);
       border-bottom: none;
       display: flex;
       align-items: center;
       gap: 8px;
-      max-width: 160px;
-      min-width: 100px;
+      width: 180px;
+      max-width: 220px;
+      min-width: 120px;
       cursor: pointer;
+      position: relative;
+      transition: background 0.15s, color 0.15s;
     }
 
     .browser-tab.active {
-      background-color: var(--bg-secondary);
+      background-color: var(--tab-active-bg);
       color: var(--text-main);
       font-weight: 500;
       border-color: var(--border-color);
     }
 
-    .tab-icon { font-size: 13px; }
+    .browser-tab:hover:not(.active) {
+      background-color: var(--bg-tertiary);
+    }
+
+    .tab-icon { font-size: 13px; display: flex; align-items: center; }
+    
     .tab-title {
       flex-grow: 1;
       white-space: nowrap;
@@ -75,22 +118,25 @@
       text-overflow: ellipsis;
     }
 
-    /* --- Navigation Controls Bar --- */
-    .navbar {
+    .tab-close {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 8px 14px;
-      background-color: var(--bg-secondary);
-      border-bottom: 1px solid var(--border-color);
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      opacity: 0.7;
     }
 
-    .nav-buttons {
-      display: flex;
-      gap: 8px;
+    .tab-close:hover {
+      background-color: rgba(255, 0, 0, 0.2);
+      color: #ff5252;
+      opacity: 1;
     }
 
-    .nav-btn {
+    .add-tab-btn {
       background: none;
       border: none;
       color: var(--text-main);
@@ -102,17 +148,44 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background-color 0.2s;
+      margin-bottom: 2px;
+      transition: background 0.2s;
     }
 
-    .nav-btn:hover {
-      background-color: var(--bg-tertiary);
+    .add-tab-btn:hover { background-color: var(--bg-tertiary); }
+
+    /* --- Navigation Controls Bar --- */
+    .navbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
     }
 
-    .nav-btn.disabled {
-      color: #444;
-      cursor: not-allowed;
+    .nav-buttons {
+      display: flex;
+      gap: 4px;
     }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      font-size: 15px;
+      cursor: pointer;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, opacity 0.2s;
+    }
+
+    .nav-btn:hover:not(.disabled) { background-color: var(--bg-tertiary); }
+    .nav-btn.disabled { opacity: 0.35; cursor: not-allowed; }
 
     /* Omnibox Address Input */
     .address-bar-wrapper {
@@ -124,9 +197,9 @@
 
     .address-bar {
       width: 100%;
-      padding: 6px 14px;
-      padding-left: 36px;
-      padding-right: 80px;
+      padding: 7px 14px;
+      padding-left: 34px;
+      padding-right: 70px;
       border-radius: 20px;
       border: 1px solid var(--border-color);
       background-color: var(--bg-primary);
@@ -136,222 +209,318 @@
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .address-bar:focus {
-      border-color: var(--accent-color);
-      box-shadow: 0 0 0 2px rgba(94, 53, 177, 0.2);
-    }
-
     .security-badge {
       position: absolute;
-      left: 12px;
-      font-size: 12px;
-      color: #4caf50;
-      pointer-events: none;
-    }
-
-    .engine-badge {
-      position: absolute;
-      right: 12px;
-      background-color: var(--bg-tertiary);
-      color: var(--text-muted);
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 10px;
-      pointer-events: none;
-      border: 1px solid var(--border-color);
-      text-transform: uppercase;
-      font-weight: bold;
-    }
-
-    /* --- Application Main View Area --- */
-    .viewport {
-      flex-grow: 1;
-      overflow-y: auto;
-      padding: 32px 24px;
-      display: flex;
-      flex-direction: column;
-      background-color: var(--bg-primary);
-    }
-
-    /* Authentic Default Home Screen View */
-    .welcome-container {
-      margin: auto;
-      text-align: center;
-      max-width: 520px;
-    }
-
-    .welcome-logo {
-      font-size: 72px;
-      margin-bottom: 8px;
-      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3));
-    }
-
-    .welcome-title {
-      font-size: 32px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      letter-spacing: -0.5px;
-    }
-
-    .welcome-tag {
-      display: inline-block;
-      background-color: var(--bg-tertiary);
-      color: var(--accent-color);
-      padding: 2px 10px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: bold;
-      margin-bottom: 20px;
-      border: 1px solid var(--border-color);
-    }
-
-    .welcome-subtitle {
-      color: var(--text-muted);
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    /* GoneGo Results Dynamic Layout */
-    .results-container {
-      display: none;
-      max-width: 720px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .results-header {
-      font-size: 16px;
-      margin-bottom: 20px;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 10px;
-    }
-
-    .result-card {
-      background-color: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-left: 4px solid var(--accent-color);
-      padding: 16px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    }
-
-    .result-title {
-      color: #5eaad9;
-      font-size: 17px;
-      font-weight: 600;
-      text-decoration: none;
-      display: inline-block;
-      margin-bottom: 6px;
-    }
-
-    .result-title:hover { text-decoration: underline; }
-    .result-desc {
-      color: #dddddd;
+      left: 10px;
       font-size: 13px;
-      line-height: 1.5;
+      cursor: default;
     }
 
-    .no-results {
-      text-align: center;
-      padding: 60px 20px;
+    .engine-badge-tag {
+      position: absolute;
+      right: 32px;
+      background-color: var(--bg-tertiary);
       color: var(--text-muted);
-    }
-
-    /* --- In-Browser Embedded Settings Modal Panel --- */
-    .settings-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(4px);
-      z-index: 1000;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .settings-modal {
-      background-color: var(--bg-secondary);
+      font-size: 10px;
+      font-weight: bold;
+      border-radius: 10px;
       border: 1px solid var(--border-color);
-      border-radius: 12px;
-      width: 440px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      padding: 2px 8px;
+      text-transform: uppercase;
+      pointer-events: none;
     }
 
-    .settings-header {
-      padding: 16px;
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .settings-header h2 {
-      font-size: 18px;
-      font-weight: 600;
-    }
-
-    .close-settings {
+    .bookmark-star-btn {
+      position: absolute;
+      right: 10px;
       background: none;
       border: none;
       color: var(--text-muted);
-      font-size: 20px;
+      font-size: 14px;
       cursor: pointer;
     }
 
-    .close-settings:hover { color: var(--text-main); }
+    .bookmark-star-btn.active { color: #ffd700; }
 
-    .settings-body {
-      padding: 20px;
+    /* Bookmarks Bar */
+    .bookmarks-bar {
       display: flex;
-      flex-direction: column;
-      gap: 20px;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 14px;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12px;
+      overflow-x: auto;
     }
 
-    .settings-group {
+    .bookmark-item {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .settings-group label {
-      font-size: 13px;
-      font-weight: 600;
+      align-items: center;
+      gap: 5px;
       color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
     }
 
-    .settings-select {
-      width: 100%;
-      padding: 8px 12px;
-      background-color: var(--bg-primary);
+    .bookmark-item:hover {
+      background-color: var(--bg-tertiary);
       color: var(--text-main);
+    }
+
+    /* Viewport Frame Container */
+    .viewport {
+      flex-grow: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-viewport-content {
+      width: 100%;
+      height: 100%;
+      display: none;
+      overflow-y: auto;
+    }
+
+    .tab-viewport-content.active { 
+      display: flex; 
+      flex-direction: column;
+    }
+
+    /* --- Universal Frame / Dynamic Content --- */
+    iframe.web-frame {
+      width: 100%;
+      height: 100%;
+      flex-grow: 1;
+      border: none;
+      background: white;
+    }
+
+    /* --- Settings Page View Styling --- */
+    .settings-page-container {
+      max-width: 720px;
+      margin: 40px auto;
+      width: 90%;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .settings-page-header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    .settings-page-title {
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .settings-card {
+      background-color: var(--card-bg);
       border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .settings-row { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+    }
+
+    .btn {
+      padding: 8px 14px;
       border-radius: 6px;
-      outline: none;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      color: var(--text-main);
+      font-size: 13px;
       cursor: pointer;
     }
 
-    .settings-select:focus { border-color: var(--accent-color); }
+    .btn:hover { background-color: var(--bg-hover); }
+    .btn-primary { background-color: var(--accent-color); color: white; border: none; }
+    .btn-primary:hover { background-color: var(--accent-hover); }
 
-    .toggle-row {
+    /* Custom Toast Notification & Internal App Styles */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: var(--bg-tertiary);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 12px var(--shadow-color);
+      font-size: 13px;
+      display: none;
+      z-index: 2000;
+    }
+
+    .proxy-banner {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background-color: var(--bg-primary);
-      padding: 10px 12px;
-      border-radius: 6px;
+      color: var(--text-muted);
+    }
+
+    .proxy-view, .app-container {
+      padding: 24px;
+      max-width: 800px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .app-title { font-size: 18px; font-weight: 600; }
+
+    .notes-editor {
+      width: 100%;
+      height: 350px;
+      background-color: var(--bg-secondary);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .terminal-body {
+      background-color: #0d0d10;
+      color: #00e676;
+      font-family: monospace;
+      padding: 16px;
+      border-radius: 8px;
+      height: 350px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .terminal-output { white-space: pre-wrap; line-height: 1.5; margin-bottom: 8px; }
+    .terminal-input-row { display: flex; gap: 8px; align-items: center; }
+    .terminal-input {
+      background: none;
+      border: none;
+      color: #00e676;
+      font-family: monospace;
+      flex-grow: 1;
+      outline: none;
+    }
+
+    .paint-canvas-container {
+      background-color: #ffffff;
+      border-radius: 8px;
+      height: 400px;
+      overflow: hidden;
       border: 1px solid var(--border-color);
     }
 
-    .toggle-info h4 { font-size: 14px; font-weight: 500; }
-    .toggle-info p { font-size: 11px; color: var(--text-muted); }
+    .ntp-container {
+      width: 100%;
+      max-width: 680px;
+      margin: auto;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .ntp-logo {
+      font-size: 64px;
+      margin-bottom: 10px;
+    }
+
+    .ntp-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, var(--text-main), var(--accent-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .ntp-search-box {
+      position: relative;
+      margin-bottom: 32px;
+    }
+
+    .ntp-search-input {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 28px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-secondary);
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+      box-shadow: 0 4px 12px var(--shadow-color);
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .ntp-search-input:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 4px 20px rgba(124, 77, 255, 0.3);
+    }
+
+    .shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .shortcut-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .shortcut-card:hover {
+      background-color: var(--bg-secondary);
+      transform: translateY(-2px);
+    }
+
+    .shortcut-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: var(--bg-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .shortcut-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
 
     .btn-danger {
       background-color: #c62828;
@@ -369,125 +538,623 @@
 </head>
 <body>
 
-  <!-- Chromium-Style Top Tabs -->
-  <div class="tab-bar">
-    <div class="browser-tab active" id="main-tab">
-      <span class="tab-icon">🌐</span>
-      <span class="tab-title" id="tab-title-text">New Tab</span>
+  <!-- Chromium Tab Bar -->
+  <div class="tab-bar-container">
+    <div class="tab-list" id="tab-list">
+      <!-- Dynamic Tabs Will Be Rendered Here -->
     </div>
+    <button class="add-tab-btn" onclick="createNewTab()" title="New Tab">+</button>
   </div>
 
-  <!-- Real Browser Controls Strip -->
+  <!-- Navigation Control Bar -->
   <div class="navbar">
     <div class="nav-buttons">
-      <button class="nav-btn disabled" title="Back">←</button>
-      <button class="nav-btn disabled" title="Forward">→</button>
-      <button class="nav-btn" onclick="goHome()" title="Refresh / Home">↻</button>
+      <button class="nav-btn" id="btn-back" onclick="navigateBack()" title="Back">←</button>
+      <button class="nav-btn" id="btn-forward" onclick="navigateForward()" title="Forward">→</button>
+      <button class="nav-btn" onclick="reloadCurrentTab()" title="Reload">↻</button>
+      <button class="nav-btn" onclick="goHome()" title="Home">🏠</button>
     </div>
 
     <div class="address-bar-wrapper">
-      <span class="security-badge" title="Secure Client Connection">🔒</span>
+      <span class="security-badge" id="security-badge" title="Security Status">⚡</span>
       <input type="text" id="omnibox" class="address-bar" placeholder="Search web or type system queries..." autocomplete="off">
-      <span id="active-engine-badge" class="engine-badge">Bing</span>
+      
+      <!-- Engine badge tag synced with Settings page choice -->
+      <span id="active-engine-badge" class="engine-badge-tag">Bing</span>
+
+      <button class="bookmark-star-btn" id="star-btn" onclick="toggleBookmarkCurrentTab()" title="Bookmark Page">★</button>
     </div>
 
     <div class="nav-buttons">
-      <button class="nav-btn" onclick="toggleSettings(true)" title="Browser Settings">⚙</button>
+      <button class="nav-btn" onclick="toggleTheme()" id="theme-toggle-btn" title="Toggle Theme">🌙</button>
+      <button class="nav-btn" onclick="openSettingsTab()" title="Settings Page">⚙</button>
     </div>
   </div>
 
-  <!-- Browser Core Frame Content -->
-  <div class="viewport">
-    
-    <!-- Default Landing UI View -->
-    <div id="welcome-view" class="welcome-container">
-      <div class="welcome-logo">🌐</div>
-      <h1 class="welcome-title">Veloce Browser</h1>
-      <span class="welcome-tag">INDEV v1.0</span>
-      <p class="welcome-subtitle">
-        Type your search query inside the address bar above and press enter. You can customize your default routing matrix or manage localized index nodes instantly inside the application settings panel.
-      </p>
-// GoneGo: HTML 1 Central Index File System Model
-const goneGoDatabase = [
-{ name: "📝 Notes", url: "javascript:window.parent.postMessage({action: 'openApp', appId: 'notes'}, '');", desc: "Built-in document editor. Write plaintext layouts, log assignments, and export content directly out of local browser storage." },
-{ name: "⌨ Terminal (ORG Shell)", url: "javascript:window.parent.postMessage({action: 'openApp', appId: 'terminal'}, '');", desc: "System runtime management command line interface execution module. Use 'help' parameters inside the workspace." },
-{ name: "📁 Files Manager", url: "javascript:window.parent.postMessage({action: 'openApp', appId: 'files'}, '');", desc: "Local sandbox file navigation platform. Create directories, store text layers, and manage client disk blocks cleanly." },
-{ name: "⚙ Settings Framework", url: "javascript:window.parent.postMessage({action: 'openApp', appId: 'settings'}, '');", desc: "Configure user profiles, toggle accent-color tables, and cycle wallpapers (Purple Drop, Moon, Mountain Views)." },
-{ name: "🎨 ORG Paint", url: "javascript:window.parent.postMessage({action: 'openApp', appId: 'paint'}, '');", desc: "Standalone drawing application toolkit. Canvas configuration arrays, full palette selector nodes, and step history arrays." },
-{ name: "🎵 ORG Music Player", url: "javascript:window.parent.postMessage({action: 'openApp', appId: 'music'}, '');", desc: "Local audio framework tracker by Org OS and Avin Studios teams. Handles background audio layer pipelines cleanly." },
-{ name: "📅 Calendar & Appointments", url: "javascript:window.parent.postMessage({action: 'openApp', appId: 'calendar'}, '');", desc: "Month overview framework layout tracking user events and saved schedules locally." },
-{ name: "📊 System Monitor App", url: "javascript:window.parent.postMessage({action: 'openApp', appId: 'sysmon'}, '');", desc: "Evaluates current browser rendering environments, open nodes, and active processes within the simulation framework." }
-];
-const omnibox = document.getElementById('omnibox');
-const engineSelect = document.getElementById('engine-select');
-const activeEngineBadge = document.getElementById('active-engine-badge');
-const tabTitleText = document.getElementById('tab-title-text');
-const welcomeView = document.getElementById('welcome-view');
-const gonegoView = document.getElementById('gonego-view');
-const resultsTarget = document.getElementById('results-target');
-const gonegoQueryTitle = document.getElementById('gonego-query-title');
-const settingsModal = document.getElementById('settings-modal');
-// Sync UI badge with selected choice instantly
-function updateSearchEngine() {
-const selectedEngine = engineSelect.options[engineSelect.selectedIndex].text;
-activeEngineBadge.innerText = selectedEngine.split(' ')[0]; // Pick first word
-}
-// Toggle Settings UI View
-function toggleSettings(show) {
-settingsModal.style.display = show ? 'flex' : 'none';
-}
-// Return Browser home frame state
-function goHome() {
-omnibox.value = '';
-tabTitleText.innerText = 'New Tab';
-welcomeView.style.display = 'auto';
-// Re-trigger layout engine sizing computation cleanly
-welcomeView.style.setProperty('display', 'block', 'important');
-gonegoView.style.display = 'none';
-}
-// Clear operational local caching
-function clearBrowserData() {
-alert('Veloce localized history arrays and simulated site cookies purged successfully!');
-goHome();
-toggleSettings(false);
-}
-// Execute Main Web/Internal Route Logic
-function runBrowserSearch() {
-const query = omnibox.value.trim();
-const engine = engineSelect.value;
-if (!query) return;
-// Update Tab text tracking query string like real engines do
-tabTitleText.innerText = query;
-if (engine === 'gonego') {
-// Handle internal network searches within the DOM structure
-welcomeView.style.setProperty('display', 'none', 'important');
-gonegoView.style.display = 'block';
-gonegoQueryTitle.innerText = GoneGo: HTML 1 Results for "${query}";
-resultsTarget.innerHTML = '';
-const filterQuery = query.toLowerCase();
-const matches = goneGoDatabase.filter(item =>
-item.name.toLowerCase().includes(filterQuery) ||
-item.desc.toLowerCase().includes(filterQuery)
-);
-if (matches.length === 0) {
-resultsTarget.innerHTML =  <div class="no-results"> <h3>No simulated pages found on this server network</h3> <p style="margin-top: 6px; font-size: 13px;">GoneGo indexes internal ecosystem files. Try searching for "Notes", "Paint", "Music", or "Settings".</p> </div>;
-} else {
-matches.forEach(item => {
-resultsTarget.innerHTML +=  <div class="result-card"> <a class="result-title" href="${item.url}">${item.name}</a> <div class="result-desc">${item.desc}</div> </div>;
-});
-}
-} else {
-// Safe external navigation (Clean New tab to completely dodge cross-origin and firewall blocking triggers)
-let searchTargetUrl = '';
-if (engine === 'bing') {
-searchTargetUrl = https://bing.com{encodeURIComponent(query)};
-} else if (engine === 'google') {
-searchTargetUrl = https://google.com{encodeURIComponent(query)};
-}
-window.open(searchTargetUrl, '_blank');
-}
-}
-// Omnibox event parameters listener binding
-omnibox.addEventListener('keypress', (e) => {
-if (e.key === 'Enter') runBrowserSearch();
-});
+  <!-- Bookmarks Bar -->
+  <div class="bookmarks-bar" id="bookmarks-bar">
+    <!-- Bookmarks rendered here -->
+  </div>
+
+  <!-- Main Viewport Area -->
+  <div class="viewport" id="viewport">
+    <!-- Tab Viewport Contents Rendered Here -->
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       1. Global State Management
+       ========================================================================== */
+    let tabs = [];
+    let activeTabId = null;
+    let nextTabId = 1;
+    let globalHistory = [];
+    let selectedEngine = "bing";
+    let bookmarks = [
+      { title: "Home", url: "veloce://home" },
+      { title: "Settings", url: "veloce://settings" },
+      { title: "Notes", url: "veloce://app/notes" },
+      { title: "Terminal", url: "veloce://app/terminal" },
+      { title: "Wikipedia", url: "https://wikipedia.org" }
+    ];
+
+    /* Helper Utilities */
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 2600);
+    }
+
+    // ORG OS Communication Bridge
+    function launchOrgOsApp(appId) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ action: 'openApp', appId: appId }, '*');
+        showToast(`Launching ${appId} in ORG OS...`);
+      } else {
+        if (activeTabId) loadTabUrl(activeTabId, `veloce://app/${appId}`);
+      }
+    }
+
+    /* ==========================================================================
+       2. Navigation & Omnibox Routing
+       ========================================================================== */
+    function resolveInputToUrl(input) {
+      input = input.trim();
+      if (!input) return 'veloce://home';
+
+      if (input === 'veloce://settings' || input === 'about:settings' || input === 'chrome://settings') {
+        return 'veloce://settings';
+      }
+
+      if (input.startsWith('veloce://') || input.startsWith('about:')) {
+        return input;
+      }
+
+      // Check if URL pattern
+      const urlPattern = /^(https?:\/\/)?(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/;
+      if (urlPattern.test(input) || input.startsWith('http://') || input.startsWith('https://')) {
+        return input.startsWith('http') ? input : `https://${input}`;
+      }
+
+      // Default to Bing Search
+      return `https://www.bing.com/search?q=${encodeURIComponent(input)}`;
+    }
+
+    /* ==========================================================================
+       3. Viewport Renderers & Page Loaders
+       ========================================================================== */
+    function renderTabViewport(tab) {
+      const container = document.getElementById(`tab-content-${tab.id}`);
+      if (!container) return;
+
+      const url = tab.url;
+
+      if (url === 'veloce://home') {
+        tab.title = 'New Tab';
+        tab.icon = '🌐';
+        container.innerHTML = `
+          <div class="ntp-container">
+            <div class="ntp-logo">🌐</div>
+            <h1 class="ntp-title">Veloce Browser</h1>
+            <div class="ntp-search-box">
+              <input type="text" class="ntp-search-input" placeholder="Search with Bing or enter URL..." onkeypress="if(event.key==='Enter') loadTabUrl('${tab.id}', this.value)">
+            </div>
+            <div class="shortcuts-grid">
+              <div class="shortcut-card" onclick="openSettingsTab()">
+                <div class="shortcut-icon">⚙️</div>
+                <span class="shortcut-label">Settings</span>
+              </div>
+              <div class="shortcut-card" onclick="launchOrgOsApp('notes')">
+                <div class="shortcut-icon">📝</div>
+                <span class="shortcut-label">Notes</span>
+              </div>
+              <div class="shortcut-card" onclick="launchOrgOsApp('terminal')">
+                <div class="shortcut-icon">⌨️</div>
+                <span class="shortcut-label">Terminal</span>
+              </div>
+              <div class="shortcut-card" onclick="launchOrgOsApp('paint')">
+                <div class="shortcut-icon">🎨</div>
+                <span class="shortcut-label">Paint</span>
+              </div>
+              <div class="shortcut-card" onclick="loadTabUrl('${tab.id}', 'https://www.bing.com')">
+                <div class="shortcut-icon">🔎</div>
+                <span class="shortcut-label">Bing</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (url === 'veloce://settings') {
+        tab.title = 'Settings';
+        tab.icon = '⚙️';
+        container.innerHTML = `
+          <div class="settings-page-container">
+            <div class="settings-page-header">
+              <h1 class="settings-page-title">⚙️ Browser Settings</h1>
+              <p style="color:var(--text-muted); font-size:13px; margin-top:4px;">Manage browser preferences, search options, and local data storage.</p>
+            </div>
+            <div class="settings-card">
+              <div class="settings-row">
+                <div>
+                  <strong>Appearance & Theme</strong>
+                  <div style="font-size:12px; color:var(--text-muted);">Switch between Dark and Light color profiles</div>
+                </div>
+                <button class="btn" onclick="toggleTheme()">Toggle Mode</button>
+              </div>
+              <hr style="border:none; border-top:1px solid var(--border-color);">
+              <div class="settings-row">
+                <div>
+                  <strong>Default Search Engine</strong>
+                  <div style="font-size:12px; color:var(--text-muted);">Search provider used for Omnibox queries</div>
+                </div>
+                <select class="btn" onchange="updateSearchEnginePref(this.value)">
+                  <option value="bing" selected>Bing Search</option>
+                </select>
+              </div>
+              <hr style="border:none; border-top:1px solid var(--border-color);">
+              <div class="settings-row">
+                <div>
+                  <strong>Clear Cache & Data</strong>
+                  <div style="font-size:12px; color:var(--text-muted);">Purge local browser storage state and simulated history</div>
+                </div>
+                <button class="btn" onclick="clearBrowserCache()">Clear Local Data</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (url.startsWith('veloce://app/')) {
+        const appName = url.replace('veloce://app/', '');
+        renderInternalApp(container, appName, tab);
+      } else if (url.startsWith('veloce://tool/')) {
+        const toolName = url.replace('veloce://tool/', '');
+        renderInternalTool(container, toolName, tab);
+      } else {
+        renderExternalOrProxyPage(container, url, tab);
+      }
+
+      updateTabUI(tab);
+      updateNavbarState();
+    }
+
+    function renderInternalTool(container, tool, tab) {
+      tab.icon = '🛠️';
+      if (tool === 'history') {
+        tab.title = 'History';
+        let historyHtml = globalHistory.map(h => `
+          <div class="proxy-result-card">
+            <a class="proxy-result-title" onclick="loadTabUrl('${tab.id}', '${h.url}')">${escapeHtml(h.url)}</a>
+            <div class="proxy-result-url">${new Date(h.time).toLocaleTimeString()}</div>
+          </div>
+        `).join('');
+        container.innerHTML = `<div class="proxy-view"><h2>📜 Visited History</h2>${historyHtml || '<p style="margin-top:10px; color:var(--text-muted)">No history recorded yet.</p>'}</div>`;
+      } else if (tool === 'downloads') {
+        tab.title = 'Downloads';
+        container.innerHTML = `
+          <div class="proxy-view">
+            <h2>📥 Downloads Manager</h2>
+            <div class="proxy-result-card" style="margin-top:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <b>veloce_system_backup.json</b>
+                  <div class="proxy-result-url">Completed • 42 KB</div>
+                </div>
+                <button class="btn" onclick="showToast('File exported')">Export</button>
+              </div>
+            </div>
+          </div>`;
+      } else if (tool === 'inspector') {
+        tab.title = 'Inspect Source';
+        container.innerHTML = `
+          <div class="app-container">
+            <h3>🛠️ Document Source Inspector</h3>
+            <textarea class="notes-editor" style="margin-top:10px; font-family:monospace;" readonly><!DOCTYPE html>\n<html>\n  <head><title>${escapeHtml(tab.title)}</title></head>\n  <body>\n    <!-- Veloce Browser Sandbox Document Source -->\n  </body>\n</html></textarea>
+          </div>`;
+      } else {
+        tab.title = 'Tool';
+        container.innerHTML = `<div class="app-container"><h2>Internal Tool</h2></div>`;
+      }
+    }
+
+    function renderInternalApp(container, appName, tab) {
+      tab.icon = '⚡';
+      if (appName === 'notes') {
+        tab.title = 'Notes App';
+        container.innerHTML = `
+          <div class="app-container">
+            <div class="app-header">
+              <div class="app-title">📝 Veloce Notes</div>
+              <button class="btn" onclick="showToast('Notes auto-saved locally')">Save</button>
+            </div>
+            <textarea class="notes-editor" placeholder="Write your notes here..."></textarea>
+          </div>
+        `;
+      } else if (appName === 'terminal') {
+        tab.title = 'Terminal';
+        container.innerHTML = `
+          <div class="app-container">
+            <div class="app-header">
+              <div class="app-title">⌨️ ORG Shell Terminal</div>
+            </div>
+            <div class="terminal-body">
+              <div class="terminal-output" id="term-out">ORG OS Terminal v1.0\nType "help" for a list of available commands.\n</div>
+              <div class="terminal-input-row">
+                <span class="terminal-prompt">user@veloce:~$</span>
+                <input type="text" class="terminal-input" onkeypress="handleTermInput(event, this)">
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (appName === 'paint') {
+        tab.title = 'Paint App';
+        container.innerHTML = `
+          <div class="app-container">
+            <div class="app-header">
+              <div class="app-title">🎨 ORG Paint</div>
+              <div class="paint-toolbar">
+                <input type="color" id="paint-color" value="#000000">
+                <input type="range" id="paint-size" min="1" max="20" value="3">
+                <button class="btn" onclick="clearPaintCanvas()">Clear</button>
+              </div>
+            </div>
+            <div class="paint-canvas-container">
+              <canvas id="paint-canvas" style="width:100%; height:100%; display:block;"></canvas>
+            </div>
+          </div>
+        `;
+        setTimeout(() => initPaintCanvas(), 50);
+      } else {
+        tab.title = 'Internal App';
+        container.innerHTML = `<div class="app-container"><h2>App "${escapeHtml(appName)}" Loaded</h2></div>`;
+      }
+    }
+
+    function renderExternalOrProxyPage(container, url, tab) {
+      try {
+        const domain = new URL(url).hostname;
+        tab.title = domain;
+        tab.icon = '🌐';
+      } catch {
+        tab.title = 'Web Page';
+      }
+
+      container.innerHTML = `
+        <div class="proxy-banner" style="border-radius:0; margin:0; font-size:12px; padding:6px 14px;">
+          <span>🛡️ <b>iFrame Viewport:</b> ${escapeHtml(url)}</span>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" style="padding:4px 8px; font-size:11px;" onclick="window.open('${url}', '_blank')">Open Sandbox Window ↗</button>
+          </div>
+        </div>
+        <iframe class="web-frame" src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+      `;
+    }
+
+    /* Paint App Helpers */
+    function initPaintCanvas() {
+      const canvas = document.getElementById('paint-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight || 400;
+
+      let painting = false;
+      function start(e) { painting = true; draw(e); }
+      function end() { painting = false; ctx.beginPath(); }
+      function draw(e) {
+        if (!painting) return;
+        const rect = canvas.getBoundingClientRect();
+        ctx.lineWidth = document.getElementById('paint-size').value;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = document.getElementById('paint-color').value;
+        ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+      }
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mouseup', end);
+      canvas.addEventListener('mousemove', draw);
+    }
+
+    function clearPaintCanvas() {
+      const canvas = document.getElementById('paint-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    /* Terminal Input Handler */
+    function handleTermInput(e, input) {
+      if (e.key !== 'Enter') return;
+      const cmd = input.value.trim().toLowerCase();
+      const out = document.getElementById('term-out');
+      out.innerText += `user@veloce:~$ ${input.value}\n`;
+
+      if (cmd === 'help') {
+        out.innerText += "Available commands: help, clear, sysinfo, echo [text], time\n";
+      } else if (cmd === 'clear') {
+        out.innerText = "";
+      } else if (cmd === 'sysinfo') {
+        out.innerText += "Veloce Browser Architecture: v1.0 Sim-OS (x86_64 Web Sandbox)\n";
+      } else if (cmd === 'time') {
+        out.innerText += `${new Date().toLocaleString()}\n`;
+      } else if (cmd.startsWith('echo ')) {
+        out.innerText += `${cmd.substring(5)}\n`;
+      } else if (cmd) {
+        out.innerText += `Command not found: ${cmd}\n`;
+      }
+      input.value = '';
+      out.parentElement.scrollTop = out.parentElement.scrollHeight;
+    }
+
+    /* ==========================================================================
+       4. Tab & Window Management
+       ========================================================================== */
+    function createNewTab(url = 'veloce://home') {
+      const id = `tab-${nextTabId++}`;
+      const tab = {
+        id: id,
+        url: url,
+        title: 'New Tab',
+        icon: '🌐',
+        history: [url],
+        historyIndex: 0
+      };
+
+      tabs.push(tab);
+
+      const tabList = document.getElementById('tab-list');
+      const tabEl = document.createElement('div');
+      tabEl.className = 'browser-tab';
+      tabEl.id = `tab-btn-${id}`;
+      tabEl.onclick = () => switchTab(id);
+      tabEl.innerHTML = `
+        <span class="tab-icon" id="tab-icon-${id}">🌐</span>
+        <span class="tab-title" id="tab-title-${id}">New Tab</span>
+        <span class="tab-close" onclick="event.stopPropagation(); closeTab('${id}')">&times;</span>
+      `;
+      tabList.appendChild(tabEl);
+
+      const viewport = document.getElementById('viewport');
+      const contentEl = document.createElement('div');
+      contentEl.className = 'tab-viewport-content';
+      contentEl.id = `tab-content-${id}`;
+      viewport.appendChild(contentEl);
+
+      switchTab(id);
+      loadTabUrl(id, url);
+    }
+
+    function switchTab(id) {
+      activeTabId = id;
+      tabs.forEach(t => {
+        const tBtn = document.getElementById(`tab-btn-${t.id}`);
+        const tContent = document.getElementById(`tab-content-${t.id}`);
+        if (t.id === id) {
+          if (tBtn) tBtn.classList.add('active');
+          if (tContent) tContent.classList.add('active');
+        } else {
+          if (tBtn) tBtn.classList.remove('active');
+          if (tContent) tContent.classList.remove('active');
+        }
+      });
+
+      const currentTab = getActiveTab();
+      if (currentTab) {
+        updateNavbarState();
+      }
+    }
+
+    function closeTab(id) {
+      const index = tabs.findIndex(t => t.id === id);
+      if (index === -1) return;
+
+      const tBtn = document.getElementById(`tab-btn-${id}`);
+      const tContent = document.getElementById(`tab-content-${id}`);
+      if (tBtn) tBtn.remove();
+      if (tContent) tContent.remove();
+
+      tabs.splice(index, 1);
+
+      if (tabs.length === 0) {
+        createNewTab();
+      } else if (activeTabId === id) {
+        const nextActive = tabs[Math.max(0, index - 1)];
+        switchTab(nextActive.id);
+      }
+    }
+
+    function getActiveTab() {
+      return tabs.find(t => t.id === activeTabId);
+    }
+
+    function updateTabUI(tab) {
+      const titleEl = document.getElementById(`tab-title-${tab.id}`);
+      const iconEl = document.getElementById(`tab-icon-${tab.id}`);
+      if (titleEl) titleEl.innerText = tab.title;
+      if (iconEl) iconEl.innerText = tab.icon;
+    }
+
+    function loadTabUrl(tabId, input) {
+      const tab = tabs.find(t => t.id === tabId);
+      if (!tab) return;
+
+      const url = resolveInputToUrl(input);
+      tab.url = url;
+
+      globalHistory.unshift({ url: url, time: Date.now() });
+
+      if (tab.history[tab.historyIndex] !== url) {
+        tab.history = tab.history.slice(0, tab.historyIndex + 1);
+        tab.history.push(url);
+        tab.historyIndex = tab.history.length - 1;
+      }
+
+      renderTabViewport(tab);
+    }
+
+    function updateNavbarState() {
+      const tab = getActiveTab();
+      if (!tab) return;
+
+      document.getElementById('omnibox').value = tab.url;
+
+      const btnBack = document.getElementById('btn-back');
+      const btnForward = document.getElementById('btn-forward');
+      const badge = document.getElementById('security-badge');
+      const starBtn = document.getElementById('star-btn');
+
+      if (tab.historyIndex > 0) btnBack.classList.remove('disabled');
+      else btnBack.classList.add('disabled');
+
+      if (tab.historyIndex < tab.history.length - 1) btnForward.classList.remove('disabled');
+      else btnForward.classList.add('disabled');
+
+      if (tab.url.startsWith('https://')) {
+        badge.innerText = '🔒';
+        badge.title = 'Secure Connection';
+      } else if (tab.url.startsWith('veloce://')) {
+        badge.innerText = '⚡';
+        badge.title = 'Internal Browser Page';
+      } else {
+        badge.innerText = '⚠️';
+        badge.title = 'Insecure / Standard Page';
+      }
+
+      const isBookmarked = bookmarks.some(b => b.url === tab.url);
+      starBtn.classList.toggle('active', isBookmarked);
+    }
+
+    function navigateBack() {
+      const tab = getActiveTab();
+      if (tab && tab.historyIndex > 0) {
+        tab.historyIndex--;
+        tab.url = tab.history[tab.historyIndex];
+        renderTabViewport(tab);
+      }
+    }
+
+    function navigateForward() {
+      const tab = getActiveTab();
+      if (tab && tab.historyIndex < tab.history.length - 1) {
+        tab.historyIndex++;
+        tab.url = tab.history[tab.historyIndex];
+        renderTabViewport(tab);
+      }
+    }
+
+    function reloadCurrentTab() {
+      const tab = getActiveTab();
+      if (tab) renderTabViewport(tab);
+    }
+
+    function goHome() {
+      if (activeTabId) loadTabUrl(activeTabId, 'veloce://home');
+    }
+
+    function openSettingsTab() {
+      if (activeTabId) loadTabUrl(activeTabId, 'veloce://settings');
+    }
+
+    /* ==========================================================================
+       5. Bookmarks Bar Manager
+       ========================================================================== */
+    function renderBookmarksBar() {
+      const bar = document.getElementById('bookmarks-bar');
+      bar.innerHTML = '';
+      bookmarks.forEach(bm => {
+        const item = document.createElement('div');
+        item.className = 'bookmark-item';
+        item.onclick = () => {
+          if (activeTabId) loadTabUrl(activeTabId, bm.url);
+        };
+        item.innerHTML = `<span>🔖</span><span>${escapeHtml(bm.title)}</span>`;
+        bar.appendChild(item);
+      });
+    }
+
+    function toggleBookmarkCurrentTab() {
+      const tab = getActiveTab();
+      if (!tab) return;
+
+      const idx = bookmarks.findIndex(b => b.url === tab.url);
+      if (idx > -1) {
+        bookmarks.splice(idx, 1);
+        showToast('Bookmark removed');
+      } else {
+        bookmarks.push({ title: tab.title || tab.url, url: tab.url });
+        showToast('Bookmark added');
+      }
+      renderBookmarksBar();
+      updateNavbarState();
+    }
+
+    /* ==========================================================================
+       6. Preferences Manager
+       ========================================================================== */
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.getElementById('theme-toggle-btn').innerText = next === 'dark' ? '🌙' : '☀️';
+    }
+
+    function clearBrowserCache() {
+      localStorage.clear();
+      showToast('Cache & Local Storage Cleared');
+      reloadCurrentTab();
+    }
+
+    function updateSearchEnginePref(value) {
+      if (value) selectedEngine = value;
+      
+      const badge = document.getElementById('active-engine-badge');
+      if (badge) badge.innerText = 'Bing';
+      
+      showToast('Search engine set to BING');
+    }
+
+    /* Initialize Application On Load */
+    window.onload = () => {
+      renderBookmarksBar();
+      updateSearchEnginePref('bing');
+      createNewTab('veloce://home');
+
+      // Bind Omnibox Keypress
+      document.getElementById('omnibox').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          loadTabUrl(activeTabId, e.target.value);
+        }
+      });
+    };
+  </script>
+</body>
+</html>
