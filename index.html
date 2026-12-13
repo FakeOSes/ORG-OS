@@ -1,8 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+
 <title>ORG OS: GET READY</title>
 
 <style>
@@ -32,19 +35,30 @@ body::before {
     content: "";
     position: fixed;
     inset: 0;
-    background: radial-gradient(ellipse at center, #292929 0%, #101010 38%, #000 78%);
+    background: radial-gradient(
+        ellipse at center,
+        #292929 0%,
+        #101010 38%,
+        #000 78%
+    );
     animation: atmosphere 8s ease-in-out infinite alternate;
     z-index: -2;
 }
 
-/* Subtle animated film grain */
+/* Animated film grain */
 body::after {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
     opacity: .08;
-    background-image: repeating-radial-gradient(circle at 0 0, #fff 0, #fff 1px, transparent 1px, transparent 4px);
+    background-image: repeating-radial-gradient(
+        circle at 0 0,
+        #fff 0,
+        #fff 1px,
+        transparent 1px,
+        transparent 4px
+    );
     background-size: 7px 7px;
     animation: grain .2s steps(2) infinite;
     z-index: 5;
@@ -91,7 +105,7 @@ h1 span {
     animation: lineReveal 2s ease 1s forwards;
 }
 
-/* 5-Day Countdown Styles */
+/* Countdown */
 .countdown {
     display: flex;
     justify-content: center;
@@ -139,6 +153,16 @@ h1 span {
     text-transform: uppercase;
     opacity: 0;
     animation: fadeIn 2s ease 1.5s forwards;
+}
+
+.launch-date {
+    margin-top: 16px;
+    color: #fff;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeIn 2s ease 1.7s forwards;
 }
 
 .signature {
@@ -196,8 +220,16 @@ audio {
 }
 
 @keyframes reveal {
-    from { opacity: 0; transform: scale(1.04); filter: blur(8px); }
-    to { opacity: 1; transform: scale(1); filter: blur(0); }
+    from {
+        opacity: 0;
+        transform: scale(1.04);
+        filter: blur(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+    }
 }
 
 @keyframes fadeIn {
@@ -209,8 +241,14 @@ audio {
 }
 
 @keyframes atmosphere {
-    from { opacity: .55; transform: scale(1); }
-    to { opacity: 1; transform: scale(1.12); }
+    from {
+        opacity: .55;
+        transform: scale(1);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.12);
+    }
 }
 
 @keyframes grain {
@@ -260,7 +298,10 @@ audio {
 <body>
 
 <main class="container">
-    <div class="label">ORG OS PRESENTS</div>
+
+    <div class="label">
+        ORG OS PRESENTS
+    </div>
 
     <h1>
         GET READY FOR<br>
@@ -271,23 +312,31 @@ audio {
 
     <div class="line"></div>
 
-    <div class="countdown" id="countdown" aria-label="5 day countdown">
+    <!-- Countdown -->
+    <div class="countdown"
+         id="countdown"
+         aria-label="Countdown to ORG OS 1.2">
+
         <div class="time-box">
-            <span class="time-value" id="days">05</span>
+            <span class="time-value" id="days">00</span>
             <span class="time-label">Days</span>
         </div>
+
         <div class="time-box">
             <span class="time-value" id="hours">00</span>
             <span class="time-label">Hours</span>
         </div>
+
         <div class="time-box">
             <span class="time-value" id="minutes">00</span>
             <span class="time-label">Mins</span>
         </div>
+
         <div class="time-box">
             <span class="time-value" id="seconds">00</span>
             <span class="time-label">Secs</span>
         </div>
+
     </div>
 
     <p class="description">
@@ -296,80 +345,146 @@ audio {
         2 Whole months of work.
     </p>
 
+    <div class="launch-date">
+        DECEMBER 18, 2026 · 2:30 PM CST
+    </div>
+
     <div class="signature">
         — The Org OS Team and Avinstudios
     </div>
 
+    <!-- Announcement Music -->
     <audio id="announcementMusic" controls autoplay loop>
-        <source src="AC%20DC%20-%20Thunderstruck%20(Official%20Video).mp3" type="audio/mpeg">
+        <source
+            src="AC%20DC%20-%20Thunderstruck%20(Official%20Video).mp3"
+            type="audio/mpeg">
         Your browser does not support audio.
     </audio>
 
+    <!-- Website Buttons -->
     <a class="button"
        href="https://org-os-website.vercel.app"
        target="_blank"
        rel="noopener noreferrer">
-       OFFICIAL WEBSITE
+        OFFICIAL WEBSITE
     </a>
-    <a class="button" href="apps/music/index.html">open ORG Music</a>
+
+    <a class="button" href="apps/music/index.html">
+        OPEN ORG MUSIC
+    </a>
+
 </main>
 
 <footer>
-    The OS will be unavailable for now. For more info, go to https://org-os-website.vercel.app<br>
+    The OS will be unavailable for now.
+    For more info, go to
+    https://org-os-website.vercel.app
+    <br>
     ORG OS 2026 · A PEAK OS
 </footer>
 
 <script>
-// 5-Day Countdown Logic
-const STORAGE_KEY = 'org_os_1_2_target';
-const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
 
-// Tip: Replace this with a fixed timestamp (e.g., new Date('2026-12-17T14:00:00Z').getTime())
-// if you want all visitors to share the exact same global launch time.
-let targetDate = localStorage.getItem(STORAGE_KEY);
-if (!targetDate) {
-    targetDate = Date.now() + FIVE_DAYS_MS;
-    localStorage.setItem(STORAGE_KEY, targetDate);
-} else {
-    targetDate = Number(targetDate);
-}
+// ==========================================
+// ORG OS 1.2: THUNDERBOLT COUNTDOWN
+// December 18, 2026 — 2:30 PM Central Time
+// ==========================================
+
+const TARGET_DATE = new Date(
+    '2026-12-18T14:30:00-06:00'
+).getTime();
 
 const daysEl = document.getElementById('days');
 const hoursEl = document.getElementById('hours');
 const minutesEl = document.getElementById('minutes');
 const secondsEl = document.getElementById('seconds');
 
+const countdownEl = document.getElementById('countdown');
+
 function updateCountdown() {
+
     const now = Date.now();
-    const distance = Math.max(0, targetDate - now);
+    const distance = Math.max(0, TARGET_DATE - now);
 
-    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    const days = Math.floor(
+        distance / (1000 * 60 * 60 * 24)
+    );
 
-    daysEl.textContent = String(days).padStart(2, '0');
-    hoursEl.textContent = String(hours).padStart(2, '0');
-    minutesEl.textContent = String(minutes).padStart(2, '0');
-    secondsEl.textContent = String(seconds).padStart(2, '0');
+    const hours = Math.floor(
+        (distance % (1000 * 60 * 60 * 24)) /
+        (1000 * 60 * 60)
+    );
+
+    const minutes = Math.floor(
+        (distance % (1000 * 60 * 60)) /
+        (1000 * 60)
+    );
+
+    const seconds = Math.floor(
+        (distance % (1000 * 60)) / 1000
+    );
+
+    daysEl.textContent =
+        String(days).padStart(2, '0');
+
+    hoursEl.textContent =
+        String(hours).padStart(2, '0');
+
+    minutesEl.textContent =
+        String(minutes).padStart(2, '0');
+
+    secondsEl.textContent =
+        String(seconds).padStart(2, '0');
+
+    if (distance <= 0) {
+        clearInterval(countdownInterval);
+
+        countdownEl.innerHTML = `
+            <div style="
+                font-size: clamp(24px, 5vw, 42px);
+                font-weight: 900;
+                letter-spacing: 4px;
+            ">
+                THE TIME HAS COME.
+            </div>
+        `;
+
+        countdownEl.setAttribute(
+            'aria-label',
+            'Launch time reached'
+        );
+    }
 }
 
 updateCountdown();
-setInterval(updateCountdown, 1000);
 
-// Secret Demo Code
+const countdownInterval = setInterval(
+    updateCountdown,
+    1000
+);
+
+
+// ==========================================
+// SECRET DEMO CODE
+// ==========================================
+
 let demoCode = '';
+
 document.addEventListener('keydown', (event) => {
+
     if (!/^[0-9]$/.test(event.key)) {
         demoCode = '';
         return;
     }
 
     demoCode = (demoCode + event.key).slice(-4);
+
     if (demoCode === '1289') {
         window.location.href = 'Indev.html';
     }
+
 });
+
 </script>
 
 </body>
