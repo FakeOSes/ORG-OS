@@ -1,10 +1,10 @@
 {
   "id": "veloce-browser",
-  "name": "Veloce Browser",
-  "version": "1.0.0",
+  "name": "Veloce Browser (BETA)",
+  "version": "0.5.2593.B BETA",
   "minimumOSVersion": "1.0.0",
   "compatibleOS": "ORG OS 1+",
-  "description": "Search the web and browse indexed ORG OS pages.",
+  "description": "Search the web and do whatever, and don't get horny with this",
   "entry": "index.html",
   "category": "Utilities",
   "icon": "🌐",
