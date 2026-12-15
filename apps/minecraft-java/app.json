@@ -1,0 +1,14 @@
+{
+  "id": "minecraft-java",
+  "name": "Minecraft Java Edition",
+  "version": "1.0",
+  "minimumOSVersion": "1.2.0",
+  "compatibleOS": "ORG OS 1.2+",
+  "description": "Minecraft Java is now in Org OS",
+  "entry": "index.html",
+  "category": "Games",
+  "icon": "🌱",
+  "features": [
+    "plays minecraft"
+  ]
+}
