@@ -294,16 +294,18 @@ audio {
 }
 </style>
 <style>
-  /* Default OS pointer */
-  html, body {
-    cursor: url('./cursor.png'), auto;
+  /* Force default OS pointer everywhere */
+  * {
+    cursor: url('/cursor.cur'), auto !important;
   }
 
-  /* Optional: Hand pointer for clickable icons, taskbar items, and buttons */
-  a, button, [role="button"], .desktop-icon {
-    cursor: url('./cursor-pointer.png'), pointer;
+  /* Force hand pointer on clickable items */
+  a, button, [role="button"], .desktop-icon, 
+  a *, button *, [role="button"] *, .desktop-icon * {
+    cursor: url('/cursor-pointer.cur'), pointer !important;
   }
 </style>
+
 </head>
 
 <body>
