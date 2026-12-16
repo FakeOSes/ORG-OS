@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#07140d">
 
 <title>ORG OS: GET READY</title>
 
@@ -19,7 +19,7 @@ body {
     min-height: 100vh;
     min-height: 100svh;
     padding: 36px 20px 20px;
-    background: #000;
+    background: #07140d;
     color: #fff;
     font-family: Arial, Helvetica, sans-serif;
     display: flex;
@@ -35,12 +35,15 @@ body::before {
     content: "";
     position: fixed;
     inset: 0;
-    background: radial-gradient(
-        ellipse at center,
-        #292929 0%,
-        #101010 38%,
-        #000 78%
-    );
+    background:
+        radial-gradient(circle at 12% 18%, rgba(178, 34, 52, .24), transparent 24%),
+        radial-gradient(circle at 88% 14%, rgba(24, 121, 58, .28), transparent 26%),
+        radial-gradient(
+            ellipse at center,
+            #173a29 0%,
+            #0b2115 38%,
+            #061009 78%
+        );
     animation: atmosphere 8s ease-in-out infinite alternate;
     z-index: -2;
 }
@@ -75,7 +78,7 @@ body::after {
 .label {
     font-size: 11px;
     letter-spacing: clamp(3px, 1vw, 8px);
-    color: #aaa;
+    color: #f4d9a0;
     margin-bottom: clamp(22px, 5vh, 35px);
     text-transform: uppercase;
 }
@@ -86,13 +89,13 @@ h1 {
     letter-spacing: clamp(-3px, -.3vw, -1px);
     line-height: 1.08;
     text-transform: uppercase;
-    text-shadow: 0 0 35px #ffffff30;
+    text-shadow: 0 0 35px #ffffff30, 0 4px 24px rgba(211, 170, 79, .12);
 }
 
 h1 span {
     display: block;
     margin-top: 12px;
-    color: #fff;
+    color: #f3cf78;
     font-size: .82em;
     letter-spacing: clamp(2px, 1vw, 5px);
 }
@@ -100,7 +103,8 @@ h1 span {
 .line {
     width: 0;
     height: 1px;
-    background: #fff;
+    background: linear-gradient(90deg, #b3263b 0 35%, #f3cf78 35% 50%, #168b4a 50% 100%);
+    box-shadow: 0 0 18px rgba(243, 207, 120, .24);
     margin: 28px auto;
     animation: lineReveal 2s ease 1s forwards;
 }
@@ -122,8 +126,8 @@ h1 span {
     align-items: center;
     min-width: clamp(56px, 12vw, 84px);
     padding: 12px 8px;
-    border: 1px solid #333;
-    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(243, 207, 120, .38);
+    background: linear-gradient(135deg, rgba(179, 38, 59, .12), rgba(22, 139, 74, .12));
     backdrop-filter: blur(4px);
 }
 
@@ -131,8 +135,8 @@ h1 span {
     font-size: clamp(24px, 5vw, 42px);
     font-weight: 900;
     letter-spacing: 2px;
-    color: #fff;
-    text-shadow: 0 0 20px #ffffff25;
+    color: #fff9e8;
+    text-shadow: 0 0 20px #f3cf7835;
     font-variant-numeric: tabular-nums;
 }
 
@@ -140,13 +144,13 @@ h1 span {
     margin-top: 6px;
     font-size: 9px;
     letter-spacing: 3px;
-    color: #777;
+    color: #dfc58b;
     text-transform: uppercase;
 }
 
 .description {
     margin-top: 28px;
-    color: #aaa;
+    color: #d4d8cf;
     font-size: clamp(12px, 2.5vw, 14px);
     letter-spacing: clamp(1px, .5vw, 3px);
     line-height: 1.9;
@@ -157,7 +161,7 @@ h1 span {
 
 .launch-date {
     margin-top: 16px;
-    color: #fff;
+    color: #f3cf78;
     font-size: 12px;
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -179,7 +183,7 @@ h1 span {
     display: inline-block;
     margin: 28px 8px 0;
     padding: 15px 28px;
-    border: 1px solid #777;
+    border: 1px solid #c5a86a;
     color: white;
     text-decoration: none;
     font-size: 11px;
@@ -192,10 +196,49 @@ h1 span {
 }
 
 .button:hover {
-    background: white;
-    color: black;
-    border-color: white;
-    box-shadow: 0 0 25px #ffffff35;
+    background: #f3cf78;
+    color: #07140d;
+    border-color: #f3cf78;
+    box-shadow: 0 0 25px #f3cf7835;
+}
+
+#snowfall {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.holiday-lights {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 9px;
+    z-index: 6;
+    pointer-events: none;
+    background:
+        radial-gradient(circle 5px at 4% 50%, #ef4056 0 4px, transparent 4.5px),
+        radial-gradient(circle 5px at 12% 50%, #f3cf78 0 4px, transparent 4.5px),
+        radial-gradient(circle 5px at 20% 50%, #35a66a 0 4px, transparent 4.5px),
+        radial-gradient(circle 5px at 28% 50%, #ef4056 0 4px, transparent 4.5px),
+        radial-gradient(circle 5px at 36% 50%, #f3cf78 0 4px, transparent 4.5px),
+        radial-gradient(circle 5px at 44% 50%, #35a66a 0 4px, transparent 4.5px),
+        radial-gradient(circle 5px at 52% 50%, #ef4056 0 4px, transparent 4.5px),
+        radial-gradient(circle 5px at 60% 50%, #f3cf78 0 4px, transparent 4.5px),
+        radial-gradient(circle 5px at 68% 50%, #35a66a 0 4px, transparent 4.5px),
+        radial-gradient(circle 5px at 76% 50%, #ef4056 0 4px, transparent 4.5px),
+        radial-gradient(circle 5px at 84% 50%, #f3cf78 0 4px, transparent 4.5px),
+        radial-gradient(circle 5px at 92% 50%, #35a66a 0 4px, transparent 4.5px);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45));
+    animation: twinkle 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: .65; }
+    to { opacity: 1; }
 }
 
 footer {
@@ -309,6 +352,9 @@ audio {
 </head>
 
 <body>
+
+<div class="holiday-lights" aria-hidden="true"></div>
+<canvas id="snowfall" aria-hidden="true"></canvas>
 
 <main class="container">
 
@@ -475,6 +521,90 @@ const countdownInterval = setInterval(
     updateCountdown,
     1000
 );
+
+
+// ==========================================
+// CHRISTMAS SNOW THEME
+// ==========================================
+
+const snowCanvas = document.getElementById('snowfall');
+const snowContext = snowCanvas.getContext('2d');
+const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+);
+
+let snowflakes = [];
+
+function sizeSnowCanvas() {
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    snowCanvas.width = Math.floor(window.innerWidth * scale);
+    snowCanvas.height = Math.floor(window.innerHeight * scale);
+    snowCanvas.style.width = `${window.innerWidth}px`;
+    snowCanvas.style.height = `${window.innerHeight}px`;
+    snowContext.setTransform(scale, 0, 0, scale, 0, 0);
+
+    const flakeCount = Math.min(
+        160,
+        Math.max(55, Math.floor(window.innerWidth / 8))
+    );
+
+    snowflakes = Array.from({ length: flakeCount }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        radius: Math.random() * 2.4 + .6,
+        speed: Math.random() * .9 + .35,
+        drift: Math.random() * .7 - .35,
+        opacity: Math.random() * .55 + .35
+    }));
+}
+
+function drawSnow() {
+    snowContext.clearRect(
+        0,
+        0,
+        window.innerWidth,
+        window.innerHeight
+    );
+
+    for (const flake of snowflakes) {
+        snowContext.beginPath();
+        snowContext.arc(
+            flake.x,
+            flake.y,
+            flake.radius,
+            0,
+            Math.PI * 2
+        );
+        snowContext.fillStyle =
+            `rgba(255, 255, 255, ${flake.opacity})`;
+        snowContext.fill();
+
+        flake.y += flake.speed;
+        flake.x += flake.drift;
+
+        if (flake.y > window.innerHeight + 8) {
+            flake.y = -8;
+            flake.x = Math.random() * window.innerWidth;
+        }
+
+        if (flake.x > window.innerWidth + 8) flake.x = -8;
+        if (flake.x < -8) flake.x = window.innerWidth + 8;
+    }
+
+    if (!reducedMotion.matches) {
+        requestAnimationFrame(drawSnow);
+    }
+}
+
+sizeSnowCanvas();
+
+if (!reducedMotion.matches) {
+    drawSnow();
+} else {
+    drawSnow();
+}
+
+window.addEventListener('resize', sizeSnowCanvas);
 
 
 // ==========================================
