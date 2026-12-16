@@ -109,6 +109,37 @@ h1 span {
     animation: lineReveal 2s ease 1s forwards;
 }
 
+.launch-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 auto;
+    padding: 9px 14px;
+    border: 1px solid rgba(243, 207, 120, .45);
+    color: #ffe6a4;
+    background: rgba(179, 38, 59, .14);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    box-shadow: 0 0 22px rgba(179, 38, 59, .18);
+    animation: statusPulse 1.8s ease-in-out infinite alternate;
+}
+
+.launch-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ff485e;
+    box-shadow: 0 0 12px #ff485e;
+}
+
+@keyframes statusPulse {
+    from { box-shadow: 0 0 12px rgba(179, 38, 59, .14); }
+    to { box-shadow: 0 0 28px rgba(255, 72, 94, .36); }
+}
+
 /* Countdown */
 .countdown {
     display: flex;
@@ -209,6 +240,15 @@ h1 span {
     height: 100%;
     pointer-events: none;
     z-index: 4;
+}
+
+#lightning {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
 }
 
 .holiday-lights {
@@ -316,6 +356,12 @@ audio {
         gap: 8px;
     }
 
+    .launch-status {
+        max-width: 100%;
+        font-size: 9px;
+        letter-spacing: 1.4px;
+    }
+
     .time-box {
         padding: 10px 4px;
     }
@@ -354,6 +400,7 @@ audio {
 <body>
 
 <div class="holiday-lights" aria-hidden="true"></div>
+<canvas id="lightning" aria-hidden="true"></canvas>
 <canvas id="snowfall" aria-hidden="true"></canvas>
 
 <main class="container">
@@ -370,6 +417,10 @@ audio {
     </h1>
 
     <div class="line"></div>
+
+    <div class="launch-status" id="launchStatus" aria-live="polite">
+        Launch sequence armed
+    </div>
 
     <!-- Countdown -->
     <div class="countdown"
@@ -459,11 +510,19 @@ const minutesEl = document.getElementById('minutes');
 const secondsEl = document.getElementById('seconds');
 
 const countdownEl = document.getElementById('countdown');
+const launchStatusEl = document.getElementById('launchStatus');
 
 function updateCountdown() {
 
     const now = Date.now();
     const distance = Math.max(0, TARGET_DATE - now);
+    const hoursRemaining = Math.ceil(distance / (1000 * 60 * 60));
+
+    launchStatusEl.textContent = distance <= 0
+        ? 'Thunderbolt is live'
+        : hoursRemaining < 48
+            ? `Final approach // ${hoursRemaining} hours to launch`
+            : 'Launch sequence armed';
 
     const days = Math.floor(
         distance / (1000 * 60 * 60 * 24)
@@ -596,15 +655,108 @@ function drawSnow() {
     }
 }
 
+const lightningCanvas = document.getElementById('lightning');
+const lightningContext = lightningCanvas.getContext('2d');
+
+function sizeLightningCanvas() {
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    lightningCanvas.width = Math.floor(window.innerWidth * scale);
+    lightningCanvas.height = Math.floor(window.innerHeight * scale);
+    lightningContext.setTransform(scale, 0, 0, scale, 0, 0);
+}
+
+function drawLightningBolt(startX, startY, endY, spread, width) {
+    const points = [{ x: startX, y: startY }];
+    let x = startX;
+    let y = startY;
+
+    while (y < endY) {
+        x += (Math.random() - .5) * spread;
+        y += Math.random() * 32 + 18;
+        points.push({ x, y: Math.min(y, endY) });
+    }
+
+    lightningContext.beginPath();
+    lightningContext.moveTo(points[0].x, points[0].y);
+    for (const point of points.slice(1)) {
+        lightningContext.lineTo(point.x, point.y);
+    }
+    lightningContext.lineWidth = width;
+    lightningContext.strokeStyle = '#d9f6ff';
+    lightningContext.shadowColor = '#79dfff';
+    lightningContext.shadowBlur = 22;
+    lightningContext.stroke();
+
+    if (points.length > 4 && Math.random() > .35) {
+        const branch = points[Math.floor(points.length * .55)];
+        lightningContext.beginPath();
+        lightningContext.moveTo(branch.x, branch.y);
+        lightningContext.lineTo(
+            branch.x + (Math.random() - .5) * spread * 1.4,
+            branch.y + 55
+        );
+        lightningContext.lineWidth = Math.max(1, width * .45);
+        lightningContext.stroke();
+    }
+}
+
+function strikeLightning() {
+    lightningContext.clearRect(
+        0,
+        0,
+        window.innerWidth,
+        window.innerHeight
+    );
+    lightningContext.fillStyle = 'rgba(190, 228, 255, .09)';
+    lightningContext.fillRect(
+        0,
+        0,
+        window.innerWidth,
+        window.innerHeight
+    );
+
+    const x = Math.random() * window.innerWidth;
+    drawLightningBolt(x, 0, window.innerHeight * (.45 + Math.random() * .5), 110, 3);
+
+    window.setTimeout(() => {
+        lightningContext.clearRect(
+            0,
+            0,
+            window.innerWidth,
+            window.innerHeight
+        );
+        drawLightningBolt(x, 0, window.innerHeight * (.45 + Math.random() * .5), 110, 2);
+    }, 90);
+
+    window.setTimeout(() => {
+        lightningContext.clearRect(
+            0,
+            0,
+            window.innerWidth,
+            window.innerHeight
+        );
+    }, 230);
+
+    window.setTimeout(
+        strikeLightning,
+        2500 + Math.random() * 4500
+    );
+}
+
 sizeSnowCanvas();
+sizeLightningCanvas();
 
 if (!reducedMotion.matches) {
     drawSnow();
+    window.setTimeout(strikeLightning, 1200);
 } else {
     drawSnow();
 }
 
-window.addEventListener('resize', sizeSnowCanvas);
+window.addEventListener('resize', () => {
+    sizeSnowCanvas();
+    sizeLightningCanvas();
+});
 
 
 // ==========================================
