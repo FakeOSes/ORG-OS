@@ -1,19 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07140d">
-
 <title>ORG OS v1.2 launchscreen</title>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
     min-height: 100vh;
@@ -30,7 +24,6 @@ body {
     text-align: center;
 }
 
-/* Cinematic background */
 body::before {
     content: "";
     position: fixed;
@@ -38,30 +31,18 @@ body::before {
     background:
         radial-gradient(circle at 12% 18%, rgba(178, 34, 52, .24), transparent 24%),
         radial-gradient(circle at 88% 14%, rgba(24, 121, 58, .28), transparent 26%),
-        radial-gradient(
-            ellipse at center,
-            #173a29 0%,
-            #0b2115 38%,
-            #061009 78%
-        );
+        radial-gradient(ellipse at center, #173a29 0%, #0b2115 38%, #061009 78%);
     animation: atmosphere 8s ease-in-out infinite alternate;
     z-index: -2;
 }
 
-/* Animated film grain */
 body::after {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
     opacity: .08;
-    background-image: repeating-radial-gradient(
-        circle at 0 0,
-        #fff 0,
-        #fff 1px,
-        transparent 1px,
-        transparent 4px
-    );
+    background-image: repeating-radial-gradient(circle at 0 0, #fff 0, #fff 1px, transparent 1px, transparent 4px);
     background-size: 7px 7px;
     animation: grain .2s steps(2) infinite;
     z-index: 5;
@@ -140,7 +121,6 @@ h1 span {
     to { box-shadow: 0 0 28px rgba(255, 72, 94, .36); }
 }
 
-/* Countdown */
 .countdown {
     display: flex;
     justify-content: center;
@@ -233,23 +213,16 @@ h1 span {
     box-shadow: 0 0 25px #f3cf7835;
 }
 
-#snowfall {
+#snowfall, #lightning {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 4;
 }
 
-#lightning {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-}
+#snowfall { z-index: 4; }
+#lightning { z-index: 1; }
 
 .holiday-lights {
     position: fixed;
@@ -303,35 +276,16 @@ audio {
 }
 
 @keyframes reveal {
-    from {
-        opacity: 0;
-        transform: scale(1.04);
-        filter: blur(8px);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-        filter: blur(0);
-    }
+    from { opacity: 0; transform: scale(1.04); filter: blur(8px); }
+    to { opacity: 1; transform: scale(1); filter: blur(0); }
 }
 
-@keyframes fadeIn {
-    to { opacity: 1; }
-}
-
-@keyframes lineReveal {
-    to { width: 130px; }
-}
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes lineReveal { to { width: 130px; } }
 
 @keyframes atmosphere {
-    from {
-        opacity: .55;
-        transform: scale(1);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1.12);
-    }
+    from { opacity: .55; transform: scale(1); }
+    to { opacity: 1; transform: scale(1.12); }
 }
 
 @keyframes grain {
@@ -343,71 +297,59 @@ audio {
 }
 
 @media (max-width: 480px) {
-    body {
-        padding: 28px 16px 18px;
-        gap: 24px;
-    }
-
-    .line {
-        margin: 22px auto;
-    }
-
-    .countdown {
-        gap: 8px;
-    }
-
-    .launch-status {
-        max-width: 100%;
-        font-size: 9px;
-        letter-spacing: 1.4px;
-    }
-
-    .time-box {
-        padding: 10px 4px;
-    }
-
-    .signature {
-        margin-top: 24px;
-    }
-
-    .button {
-        margin-top: 24px;
-    }
+    body { padding: 28px 16px 18px; gap: 24px; }
+    .line { margin: 22px auto; }
+    .countdown { gap: 8px; }
+    .launch-status { max-width: 100%; font-size: 9px; letter-spacing: 1.4px; }
+    .time-box { padding: 10px 4px; }
+    .signature { margin-top: 24px; }
+    .button { margin-top: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation: none !important;
-        opacity: 1 !important;
-    }
+    *, *::before, *::after { animation: none !important; opacity: 1 !important; }
+}
+
+/* Force default OS pointer everywhere */
+* { cursor: url('/cursor.cur'), auto !important; }
+
+/* Force hand pointer on clickable items */
+a, button, [role="button"], .desktop-icon,
+a *, button *, [role="button"] *, .desktop-icon * {
+    cursor: url('/cursor-pointer.cur'), pointer !important;
+}
+
+/* Full-screen cinematic trailer */
+#trailerScreen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    background: #000;
+    z-index: 999999;
+    display: none;
+}
+
+#trailerScreen.active { display: block; }
+
+#releaseTrailer {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
 }
 </style>
-<style>
-  /* Force default OS pointer everywhere */
-  * {
-    cursor: url('/cursor.cur'), auto !important;
-  }
-
-  /* Force hand pointer on clickable items */
-  a, button, [role="button"], .desktop-icon, 
-  a *, button *, [role="button"] *, .desktop-icon * {
-    cursor: url('/cursor-pointer.cur'), pointer !important;
-  }
-</style>
-
 </head>
 
 <body>
-
 <div class="holiday-lights" aria-hidden="true"></div>
 <canvas id="lightning" aria-hidden="true"></canvas>
 <canvas id="snowfall" aria-hidden="true"></canvas>
 
 <main class="container">
-
-    <div class="label">
-        ORG OS PRESENTS
-    </div>
+    <div class="label">ORG OS PRESENTS</div>
 
     <h1>
         GET READY FOR<br>
@@ -422,31 +364,23 @@ audio {
         Launch sequence armed
     </div>
 
-    <!-- Countdown -->
-    <div class="countdown"
-         id="countdown"
-         aria-label="Countdown to ORG OS 1.2">
-
+    <div class="countdown" id="countdown" aria-label="Countdown to ORG OS 1.2">
         <div class="time-box">
             <span class="time-value" id="days">00</span>
             <span class="time-label">Days</span>
         </div>
-
         <div class="time-box">
             <span class="time-value" id="hours">00</span>
             <span class="time-label">Hours</span>
         </div>
-
         <div class="time-box">
             <span class="time-value" id="minutes">00</span>
             <span class="time-label">Mins</span>
         </div>
-
         <div class="time-box">
             <span class="time-value" id="seconds">00</span>
             <span class="time-label">Secs</span>
         </div>
-
     </div>
 
     <p class="description">
@@ -455,34 +389,23 @@ audio {
         2 Whole months of work.
     </p>
 
-    <div class="launch-date">
-        DECEMBER 18, 2026 · 2:30 PM CST
-    </div>
-
-    <div class="signature">
-        — The Org OS Team and Avinstudios
-    </div>
+    <div class="launch-date">DECEMBER 18, 2026 · 2:30 PM CST</div>
+    <div class="signature">— The Org OS Team and Avinstudios</div>
 
     <!-- Announcement Music -->
     <audio id="announcementMusic" controls autoplay loop>
-        <source
-            src="AC%20DC%20-%20Thunderstruck%20(Official%20Video).mp3"
-            type="audio/mpeg">
+        <source src="AC%20DC%20-%20Thunderstruck%20(Official%20Video).mp3" type="audio/mpeg">
         Your browser does not support audio.
     </audio>
 
     <!-- Website Buttons -->
-    <a class="button"
-       href="https://org-os-website.vercel.app"
-       target="_blank"
-       rel="noopener noreferrer">
+    <a class="button" href="https://org-os-website.vercel.app" target="_blank" rel="noopener noreferrer">
         OFFICIAL WEBSITE
     </a>
 
     <a class="button" href="apps/music/index.html">
         OPEN ORG MUSIC
     </a>
-
 </main>
 
 <footer>
@@ -493,27 +416,29 @@ audio {
     ORG OS 2026 · A PEAK OS
 </footer>
 
-<script>
+<!-- Trailer is hidden until the scheduled launch -->
+<div id="trailerScreen" aria-hidden="true">
+    <video id="releaseTrailer" playsinline preload="auto">
+        <source src="org1.2trailer.mp4" type="video/mp4">
+    </video>
+</div>
 
+<script>
 // ==========================================
 // ORG OS 1.2: THUNDERBOLT COUNTDOWN
 // December 18, 2026 — 2:30 PM Central Time
 // ==========================================
 
-const TARGET_DATE = new Date(
-    '2026-12-18T14:30:00-06:00'
-).getTime();
+const TARGET_DATE = new Date('2026-12-18T14:30:00-06:00').getTime();
 
 const daysEl = document.getElementById('days');
 const hoursEl = document.getElementById('hours');
 const minutesEl = document.getElementById('minutes');
 const secondsEl = document.getElementById('seconds');
-
 const countdownEl = document.getElementById('countdown');
 const launchStatusEl = document.getElementById('launchStatus');
 
 function updateCountdown() {
-
     const now = Date.now();
     const distance = Math.max(0, TARGET_DATE - now);
     const hoursRemaining = Math.ceil(distance / (1000 * 60 * 60));
@@ -524,62 +449,29 @@ function updateCountdown() {
             ? `Final approach // ${hoursRemaining} hours to launch`
             : 'Launch sequence armed';
 
-    const days = Math.floor(
-        distance / (1000 * 60 * 60 * 24)
-    );
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-    const hours = Math.floor(
-        (distance % (1000 * 60 * 60 * 24)) /
-        (1000 * 60 * 60)
-    );
-
-    const minutes = Math.floor(
-        (distance % (1000 * 60 * 60)) /
-        (1000 * 60)
-    );
-
-    const seconds = Math.floor(
-        (distance % (1000 * 60)) / 1000
-    );
-
-    daysEl.textContent =
-        String(days).padStart(2, '0');
-
-    hoursEl.textContent =
-        String(hours).padStart(2, '0');
-
-    minutesEl.textContent =
-        String(minutes).padStart(2, '0');
-
-    secondsEl.textContent =
-        String(seconds).padStart(2, '0');
+    daysEl.textContent = String(days).padStart(2, '0');
+    hoursEl.textContent = String(hours).padStart(2, '0');
+    minutesEl.textContent = String(minutes).padStart(2, '0');
+    secondsEl.textContent = String(seconds).padStart(2, '0');
 
     if (distance <= 0) {
         clearInterval(countdownInterval);
-
         countdownEl.innerHTML = `
-            <div style="
-                font-size: clamp(24px, 5vw, 42px);
-                font-weight: 900;
-                letter-spacing: 4px;
-            ">
+            <div style="font-size:clamp(24px, 5vw, 42px);font-weight:900;letter-spacing:4px;">
                 THE TIME HAS COME.
             </div>
         `;
-
-        countdownEl.setAttribute(
-            'aria-label',
-            'Launch time reached'
-        );
+        countdownEl.setAttribute('aria-label', 'Launch time reached');
     }
 }
 
 updateCountdown();
-
-const countdownInterval = setInterval(
-    updateCountdown,
-    1000
-);
+const countdownInterval = setInterval(updateCountdown, 1000);
 
 
 // ==========================================
@@ -588,10 +480,7 @@ const countdownInterval = setInterval(
 
 const snowCanvas = document.getElementById('snowfall');
 const snowContext = snowCanvas.getContext('2d');
-const reducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-);
-
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let snowflakes = [];
 
 function sizeSnowCanvas() {
@@ -602,11 +491,7 @@ function sizeSnowCanvas() {
     snowCanvas.style.height = `${window.innerHeight}px`;
     snowContext.setTransform(scale, 0, 0, scale, 0, 0);
 
-    const flakeCount = Math.min(
-        160,
-        Math.max(55, Math.floor(window.innerWidth / 8))
-    );
-
+    const flakeCount = Math.min(160, Math.max(55, Math.floor(window.innerWidth / 8)));
     snowflakes = Array.from({ length: flakeCount }, () => ({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
@@ -618,24 +503,12 @@ function sizeSnowCanvas() {
 }
 
 function drawSnow() {
-    snowContext.clearRect(
-        0,
-        0,
-        window.innerWidth,
-        window.innerHeight
-    );
+    snowContext.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
     for (const flake of snowflakes) {
         snowContext.beginPath();
-        snowContext.arc(
-            flake.x,
-            flake.y,
-            flake.radius,
-            0,
-            Math.PI * 2
-        );
-        snowContext.fillStyle =
-            `rgba(255, 255, 255, ${flake.opacity})`;
+        snowContext.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+        snowContext.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
         snowContext.fill();
 
         flake.y += flake.speed;
@@ -645,14 +518,11 @@ function drawSnow() {
             flake.y = -8;
             flake.x = Math.random() * window.innerWidth;
         }
-
         if (flake.x > window.innerWidth + 8) flake.x = -8;
         if (flake.x < -8) flake.x = window.innerWidth + 8;
     }
 
-    if (!reducedMotion.matches) {
-        requestAnimationFrame(drawSnow);
-    }
+    if (!reducedMotion.matches) requestAnimationFrame(drawSnow);
 }
 
 const lightningCanvas = document.getElementById('lightning');
@@ -678,9 +548,7 @@ function drawLightningBolt(startX, startY, endY, spread, width) {
 
     lightningContext.beginPath();
     lightningContext.moveTo(points[0].x, points[0].y);
-    for (const point of points.slice(1)) {
-        lightningContext.lineTo(point.x, point.y);
-    }
+    for (const point of points.slice(1)) lightningContext.lineTo(point.x, point.y);
     lightningContext.lineWidth = width;
     lightningContext.strokeStyle = '#d9f6ff';
     lightningContext.shadowColor = '#79dfff';
@@ -691,56 +559,30 @@ function drawLightningBolt(startX, startY, endY, spread, width) {
         const branch = points[Math.floor(points.length * .55)];
         lightningContext.beginPath();
         lightningContext.moveTo(branch.x, branch.y);
-        lightningContext.lineTo(
-            branch.x + (Math.random() - .5) * spread * 1.4,
-            branch.y + 55
-        );
+        lightningContext.lineTo(branch.x + (Math.random() - .5) * spread * 1.4, branch.y + 55);
         lightningContext.lineWidth = Math.max(1, width * .45);
         lightningContext.stroke();
     }
 }
 
 function strikeLightning() {
-    lightningContext.clearRect(
-        0,
-        0,
-        window.innerWidth,
-        window.innerHeight
-    );
+    lightningContext.clearRect(0, 0, window.innerWidth, window.innerHeight);
     lightningContext.fillStyle = 'rgba(190, 228, 255, .09)';
-    lightningContext.fillRect(
-        0,
-        0,
-        window.innerWidth,
-        window.innerHeight
-    );
+    lightningContext.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
     const x = Math.random() * window.innerWidth;
     drawLightningBolt(x, 0, window.innerHeight * (.45 + Math.random() * .5), 110, 3);
 
     window.setTimeout(() => {
-        lightningContext.clearRect(
-            0,
-            0,
-            window.innerWidth,
-            window.innerHeight
-        );
+        lightningContext.clearRect(0, 0, window.innerWidth, window.innerHeight);
         drawLightningBolt(x, 0, window.innerHeight * (.45 + Math.random() * .5), 110, 2);
     }, 90);
 
     window.setTimeout(() => {
-        lightningContext.clearRect(
-            0,
-            0,
-            window.innerWidth,
-            window.innerHeight
-        );
+        lightningContext.clearRect(0, 0, window.innerWidth, window.innerHeight);
     }, 230);
 
-    window.setTimeout(
-        strikeLightning,
-        2500 + Math.random() * 4500
-    );
+    window.setTimeout(strikeLightning, 2500 + Math.random() * 4500);
 }
 
 sizeSnowCanvas();
@@ -766,7 +608,6 @@ window.addEventListener('resize', () => {
 let demoCode = '';
 
 document.addEventListener('keydown', (event) => {
-
     if (!/^[0-9]$/.test(event.key)) {
         demoCode = '';
         return;
@@ -777,10 +618,97 @@ document.addEventListener('keydown', (event) => {
     if (demoCode === '1289') {
         window.location.href = 'Indev.html';
     }
-
 });
 
-</script>
 
+// ==========================================
+// ORG OS v1.2 AUTOMATIC CINEMATIC RELEASE
+// December 18, 2026 — Central Standard Time
+// 2:39:00 PM: stop announcement music
+// 2:39:30 PM: play trailer fullscreen
+// Trailer end: redirect to official Indev page
+// ==========================================
+
+const MUSIC_STOP_TIME = new Date('2026-12-18T14:39:00-06:00').getTime();
+const TRAILER_START_TIME = new Date('2026-12-18T14:39:30-06:00').getTime();
+const INDEV_URL = 'https://org-os-qwerty.vercel.app/Indev.html';
+
+const announcementMusic = document.getElementById('announcementMusic');
+const trailerScreen = document.getElementById('trailerScreen');
+const releaseTrailer = document.getElementById('releaseTrailer');
+
+let musicStopped = false;
+let trailerStarted = false;
+
+function stopAnnouncementMusic() {
+    if (musicStopped) return;
+    musicStopped = true;
+    announcementMusic.pause();
+    announcementMusic.currentTime = 0;
+}
+
+async function startOfficialTrailer() {
+    if (trailerStarted) return;
+    trailerStarted = true;
+
+    stopAnnouncementMusic();
+
+    trailerScreen.classList.add('active');
+    trailerScreen.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    releaseTrailer.currentTime = 0;
+
+    // Ask for fullscreen, then start playback. Browsers may reject
+    // fullscreen or audible autoplay unless the visitor has interacted.
+    const fullscreenPromise = trailerScreen.requestFullscreen
+        ? trailerScreen.requestFullscreen().catch(() => {})
+        : Promise.resolve();
+
+    try {
+        await releaseTrailer.play();
+        await fullscreenPromise;
+        console.log('[ORG OS] THUNDERBOLT TRAILER STARTED.');
+    } catch (error) {
+        console.error(
+            '[ORG OS] Browser blocked automatic trailer playback. ' +
+            'A prior user interaction may be required.',
+            error
+        );
+    }
+}
+
+// Redirect as soon as the trailer reaches its end.
+releaseTrailer.addEventListener('ended', () => {
+    window.location.replace(INDEV_URL);
+});
+
+// If the video cannot load, report it in the console rather than
+// redirecting visitors before the trailer has had a chance to play.
+releaseTrailer.addEventListener('error', () => {
+    console.error(
+        '[ORG OS] Could not load org1.2trailer.mp4. ' +
+        'Check that the video is beside this HTML file and is publicly hosted.'
+    );
+});
+
+function checkReleaseSequence() {
+    const now = Date.now();
+
+    if (now >= MUSIC_STOP_TIME && !musicStopped) {
+        stopAnnouncementMusic();
+    }
+
+    if (now >= TRAILER_START_TIME && !trailerStarted) {
+        startOfficialTrailer();
+    }
+}
+
+// Run immediately on page load, then keep checking the exact scheduled times.
+// This also handles a visitor opening the page after either scheduled time.
+checkReleaseSequence();
+const releaseSequenceInterval = setInterval(checkReleaseSequence, 200);
+
+</script>
 </body>
 </html>
