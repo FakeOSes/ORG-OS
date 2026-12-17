@@ -310,10 +310,8 @@ audio {
     *, *::before, *::after { animation: none !important; opacity: 1 !important; }
 }
 
-/* Force default OS pointer everywhere */
 * { cursor: url('/cursor.cur'), auto !important; }
 
-/* Force hand pointer on clickable items */
 a, button, [role="button"], .desktop-icon,
 a *, button *, [role="button"] *, .desktop-icon * {
     cursor: url('/cursor-pointer.cur'), pointer !important;
@@ -331,7 +329,9 @@ a *, button *, [role="button"] *, .desktop-icon * {
     display: none;
 }
 
-#trailerScreen.active { display: block; }
+#trailerScreen.active {
+    display: block;
+}
 
 #releaseTrailer {
     display: block;
@@ -416,10 +416,16 @@ a *, button *, [role="button"] *, .desktop-icon * {
     ORG OS 2026 · A PEAK OS
 </footer>
 
-<!-- Trailer is hidden until the scheduled launch -->
+<!-- Trailer -->
 <div id="trailerScreen" aria-hidden="true">
-    <video id="releaseTrailer" playsinline preload="auto">
-        <source src="org1point2trailer.mp4" type="video/mp4">
+    <video
+        id="releaseTrailer"
+        playsinline
+        webkit-playsinline
+        preload="auto"
+        disablepictureinpicture
+    >
+        <source src="./org1.2trailer.mp4" type="video/mp4">
     </video>
 </div>
 
@@ -625,7 +631,7 @@ document.addEventListener('keydown', (event) => {
 // ORG OS v1.2 AUTOMATIC CINEMATIC RELEASE
 // December 18, 2026 — Central Standard Time
 // 2:39:00 PM: stop announcement music
-// 2:39:30 PM: play trailer fullscreen
+// 2:39:30 PM: play trailer
 // Trailer end: redirect to official Indev page
 // ==========================================
 
@@ -639,18 +645,27 @@ const releaseTrailer = document.getElementById('releaseTrailer');
 
 let musicStopped = false;
 let trailerStarted = false;
+let redirectStarted = false;
 
 function stopAnnouncementMusic() {
     if (musicStopped) return;
+
     musicStopped = true;
     announcementMusic.pause();
     announcementMusic.currentTime = 0;
 }
 
+function redirectToIndev() {
+    if (redirectStarted) return;
+
+    redirectStarted = true;
+    window.location.replace(INDEV_URL);
+}
+
 async function startOfficialTrailer() {
     if (trailerStarted) return;
-    trailerStarted = true;
 
+    trailerStarted = true;
     stopAnnouncementMusic();
 
     trailerScreen.classList.add('active');
@@ -658,37 +673,42 @@ async function startOfficialTrailer() {
     document.body.style.overflow = 'hidden';
 
     releaseTrailer.currentTime = 0;
+    releaseTrailer.load();
 
-    // Ask for fullscreen, then start playback. Browsers may reject
-    // fullscreen or audible autoplay unless the visitor has interacted.
-    const fullscreenPromise = trailerScreen.requestFullscreen
-        ? trailerScreen.requestFullscreen().catch(() => {})
-        : Promise.resolve();
-
+    // Try playing with sound first.
     try {
         await releaseTrailer.play();
-        await fullscreenPromise;
-        console.log('[ORG OS] THUNDERBOLT TRAILER STARTED.');
+        console.log('[ORG OS] Trailer started with sound.');
     } catch (error) {
-        console.error(
-            '[ORG OS] Browser blocked automatic trailer playback. ' +
-            'A prior user interaction may be required.',
-            error
-        );
+        console.warn('[ORG OS] Sound autoplay was blocked. Trying muted playback.', error);
+
+        // Browser autoplay fallback: muted video can usually autoplay.
+        releaseTrailer.muted = true;
+
+        try {
+            await releaseTrailer.play();
+            console.log('[ORG OS] Trailer started muted.');
+        } catch (mutedError) {
+            console.error('[ORG OS] Browser blocked trailer playback.', mutedError);
+        }
+    }
+
+    // Attempt browser fullscreen where supported.
+    if (trailerScreen.requestFullscreen) {
+        trailerScreen.requestFullscreen().catch(() => {
+            console.log('[ORG OS] CSS fullscreen fallback is active.');
+        });
     }
 }
 
-// Redirect as soon as the trailer reaches its end.
-releaseTrailer.addEventListener('ended', () => {
-    window.location.replace(INDEV_URL);
-});
+// Redirect only after the trailer has actually finished.
+releaseTrailer.addEventListener('ended', redirectToIndev);
 
-// If the video cannot load, report it in the console rather than
-// redirecting visitors before the trailer has had a chance to play.
+// Report video loading problems.
 releaseTrailer.addEventListener('error', () => {
     console.error(
-        '[ORG OS] Could not load org1.2trailer.mp4. ' +
-        'Check that the video is beside this HTML file and is publicly hosted.'
+        '[ORG OS] Trailer could not load. Check that org1point2trailer.mp4 ' +
+        'is in the same public folder as this HTML page.'
     );
 });
 
@@ -704,10 +724,9 @@ function checkReleaseSequence() {
     }
 }
 
-// Run immediately on page load, then keep checking the exact scheduled times.
-// This also handles a visitor opening the page after either scheduled time.
+// Check immediately and then every 200 milliseconds.
 checkReleaseSequence();
-const releaseSequenceInterval = setInterval(checkReleaseSequence, 200);
+setInterval(checkReleaseSequence, 200);
 
 </script>
 </body>
