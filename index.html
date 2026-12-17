@@ -443,6 +443,7 @@ const minutesEl = document.getElementById('minutes');
 const secondsEl = document.getElementById('seconds');
 const countdownEl = document.getElementById('countdown');
 const launchStatusEl = document.getElementById('launchStatus');
+let countdownInterval = null;
 
 function updateCountdown() {
     const now = Date.now();
@@ -466,7 +467,9 @@ function updateCountdown() {
     secondsEl.textContent = String(seconds).padStart(2, '0');
 
     if (distance <= 0) {
-        clearInterval(countdownInterval);
+        if (countdownInterval !== null) {
+            clearInterval(countdownInterval);
+        }
         countdownEl.innerHTML = `
             <div style="font-size:clamp(24px, 5vw, 42px);font-weight:900;letter-spacing:4px;">
                 THE TIME HAS COME.
@@ -477,7 +480,9 @@ function updateCountdown() {
 }
 
 updateCountdown();
-const countdownInterval = setInterval(updateCountdown, 1000);
+if (TARGET_DATE - Date.now() > 0) {
+    countdownInterval = setInterval(updateCountdown, 1000);
+}
 
 
 // ==========================================
